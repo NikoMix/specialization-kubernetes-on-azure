@@ -1,0 +1,23 @@
+# Code owners for the Kubernetes on Azure specialization toolkit.
+# Replace the @TODO handles with your practice leads before going live.
+
+# Default owners — anything not covered below
+*                                       @TODO-aks-practice-lead
+
+# Audit content
+/src/content/docs/module-a/             @TODO-quality-lead @TODO-aks-practice-lead
+/src/content/docs/module-b/             @TODO-aks-practice-lead
+
+# Engagement playbook
+/src/content/docs/engagement/                       @TODO-aks-practice-lead
+/src/content/docs/engagement/deliverables/          @TODO-aks-practice-lead @TODO-platform-architect
+/src/content/docs/engagement/waf-assessment.mdx     @TODO-aks-practice-lead @TODO-security-lead
+/src/content/docs/engagement/reference-architectures.mdx @TODO-platform-architect
+
+# Innersource governance
+/src/content/docs/innersource/          @TODO-aks-practice-lead @TODO-innersource-lead
+
+# Infrastructure
+/astro.config.mjs                       @TODO-innersource-lead
+/.github/workflows/                     @TODO-innersource-lead
+/.github/agents/                        @TODO-aks-practice-lead

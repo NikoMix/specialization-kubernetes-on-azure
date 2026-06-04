@@ -1,0 +1,30 @@
+name: Control / evidence improvement
+description: Fix or extend a Module A or Module B control page
+title: "[Control] <Control ref> – <Short description>"
+labels: ["innersource", "audit-evidence"]
+body:
+  - type: input
+    id: control
+    attributes:
+      label: Control reference
+      description: e.g. A.2.1 or B.3.1
+      placeholder: B.3.1
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: What is missing or wrong?
+      description: What evidence requirement, guidance, or example needs improvement?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Optional — sketch the wording or structure you'd add
+  - type: textarea
+    id: lesson
+    attributes:
+      label: Engagement context (optional)
+      description: Did a real engagement surface this gap? Anonymised, please.

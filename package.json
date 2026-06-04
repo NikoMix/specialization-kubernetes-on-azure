@@ -1,0 +1,15 @@
+{
+  "name": "kubernetes-on-microsoft-azure-specialization",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Partner enablement content and engagement playbook for the Kubernetes on Microsoft Azure Advanced Specialization audit (V2.5.1)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.39.2",
+    "astro": "^6.3.5"
+  }
+}

@@ -1,0 +1,36 @@
+name: Lesson learned
+description: Capture a finding from a real engagement so the next consultant doesn't hit the same wall
+title: "[Lesson] <Short description>"
+labels: ["innersource", "lesson-learned"]
+body:
+  - type: input
+    id: phase
+    attributes:
+      label: Engagement phase
+      description: Discovery / Design / Build / Hypercare / Audit
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context (anonymised)
+      description: What was the customer setup, scale, regulatory posture?
+    validations:
+      required: true
+  - type: textarea
+    id: lesson
+    attributes:
+      label: What happened and what we learned
+    validations:
+      required: true
+  - type: textarea
+    id: action
+    attributes:
+      label: What should the next consultant do differently?
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Related control / template page(s) to update
+      description: e.g. module-b/3-1-solution-design.mdx
