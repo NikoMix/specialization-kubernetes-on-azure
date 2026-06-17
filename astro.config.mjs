@@ -54,13 +54,15 @@ export default defineConfig({
           label: 'Engagement Playbook',
           items: [{ autogenerate: { directory: 'engagement' } }],
         },
-        {
-          label: 'Innersource',
-          items: [{ autogenerate: { directory: 'innersource' } }],
-        },
-        { label: 'Evidence Tracker', link: '/evidence-tracker/' },
-        { label: 'FAQ', link: '/faq/' },
-      ],
+              { label: 'Resources', link: '/resources/' },
+              { label: 'Code Samples', link: '/samples/' },
+              {
+                label: 'Innersource',
+                items: [{ autogenerate: { directory: 'innersource' } }],
+              },
+              { label: 'Evidence Tracker', link: '/evidence-tracker/' },
+              { label: 'FAQ', link: '/faq/' },
+            ],
       editLink: {
         baseUrl: `${githubUrl}/edit/main/`,
       },

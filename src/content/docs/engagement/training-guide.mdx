@@ -1,0 +1,272 @@
+---
+title: Training Guide — Kubernetes on Azure
+description: Role-based Microsoft Learn training paths, Applied Skills, certifications, and a recommended learning schedule for AKS engagements.
+sidebar:
+  label: Training Guide
+  order: 2
+---
+
+import { Aside, Steps, Card, CardGrid } from '@astrojs/starlight/components';
+
+This training guide helps the partner consultant plan and deliver structured knowledge transfer to the customer's team. It maps Microsoft Learn resources, Applied Skills credentials, and certifications to the roles involved in running an AKS platform.
+
+<Aside type="tip">
+  The goal of the training is for the customer team to **operate independently** by the end of the Hypercare period. Tailor the depth of each module to the customer's existing Kubernetes and Azure expertise.
+</Aside>
+
+---
+
+## Who Needs Training?
+
+| Role | Primary Responsibility | Training Priority |
+| --- | --- | --- |
+| **Platform Engineer** | Cluster lifecycle, node pools, upgrades, networking | High |
+| **Security Engineer** | Policy enforcement, identity, vulnerability management | High |
+| **DevOps / App Team** | CI/CD pipelines, GitOps, container images, Helm | High |
+| **Site Reliability Engineer (SRE)** | Monitoring, alerting, incident response, chaos testing | Medium |
+| **FinOps Analyst** | Cost visibility, node pool sizing, Spot vs on-demand | Medium |
+| **Application Developer** | Workload Identity, resource limits, readiness/liveness probes | Low–Medium |
+
+---
+
+## Module 1 — AKS Fundamentals
+
+**Duration:** ~8 hours | **Format:** Self-paced (Microsoft Learn) + 1-hour lab review session
+
+**Who attends:** All roles
+
+### Microsoft Learn Path
+
+[Introduction to Kubernetes on Azure](https://learn.microsoft.com/training/paths/intro-to-kubernetes-on-azure/)
+
+Covers: Kubernetes concepts, AKS architecture, basic cluster operations, kubectl, Azure CLI
+
+| Module | Duration | Link |
+| --- | --- | --- |
+| Introduction to Docker containers | 1h 15m | [learn.microsoft.com](https://learn.microsoft.com/training/modules/intro-to-docker-containers/) |
+| Introduction to Kubernetes | 1h 27m | [learn.microsoft.com](https://learn.microsoft.com/training/modules/intro-to-kubernetes/) |
+| Introduction to AKS | 52m | [learn.microsoft.com](https://learn.microsoft.com/training/modules/intro-to-azure-kubernetes-service/) |
+| Deploy a containerised app to AKS | 46m | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-deploy-container-app/) |
+
+### Lab Exercise
+
+After completing the self-paced modules, run this lab together with the customer team:
+
+```bash
+# Create a test cluster
+az aks create \
+  --name lab-cluster \
+  --resource-group rg-lab \
+  --node-count 2 \
+  --generate-ssh-keys
+
+# Connect
+az aks get-credentials --name lab-cluster --resource-group rg-lab
+
+# Deploy a sample app
+kubectl create deployment lab-app --image=nginx:latest
+kubectl expose deployment lab-app --port=80 --type=LoadBalancer
+kubectl get pods -w
+kubectl get svc
+```
+
+---
+
+## Module 2 — AKS Production Operations
+
+**Duration:** ~12 hours | **Format:** Self-paced + 2-hour workshop
+
+**Who attends:** Platform Engineers, Site Reliability Engineers
+
+### Microsoft Learn Resources
+
+[Manage and operate Azure Kubernetes Service](https://learn.microsoft.com/training/paths/manage-operate-azure-kubernetes-service/)
+
+| Topic | Module | Link |
+| --- | --- | --- |
+| Cluster upgrades and maintenance | AKS cluster upgrade strategies | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-cluster-upgrades/) |
+| Node pool management | Configure AKS node pools | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/manage-node-pools) |
+| Cluster auto-scaler | Scale AKS workloads with KEDA | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-cluster-scaling/) |
+| GitOps with Flux v2 | Implement GitOps with Flux | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) |
+| Planned maintenance windows | Schedule planned maintenance | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/planned-maintenance) |
+
+### Workshop Agenda (2 hours)
+
+1. **Cluster upgrade walk-through** (30 min) — Demo a minor version upgrade with `--no-wait`, show the node replacement flow
+2. **Node pool operations** (30 min) — Add a user node pool with taints, drain and delete a node
+3. **Maintenance window configuration** (15 min) — Set a planned maintenance window to avoid weekend upgrades
+4. **Auto-scaler tuning** (30 min) — Review node pool auto-scaler settings, Cluster Auto-Scaler logs in Log Analytics
+5. **Q&A** (15 min)
+
+---
+
+## Module 3 — Security on AKS
+
+**Duration:** ~10 hours | **Format:** Self-paced + 2-hour deep-dive
+
+**Who attends:** Security Engineers, Platform Engineers
+
+### Microsoft Learn Resources
+
+| Topic | Module | Link |
+| --- | --- | --- |
+| Workload Identity | Secure AKS with Workload Identity | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-workload-identity/) |
+| Microsoft Defender for Containers | Protect AKS with Defender for Containers | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-security/) |
+| Azure Policy / Gatekeeper | Enforce governance with Azure Policy for AKS | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/use-azure-policy) |
+| Network policies | Secure AKS network communications | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-network-design-azure-container-network-interface/) |
+| Image signing with Notation | Sign and verify container images | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/image-integrity) |
+
+### Security Deep-Dive Workshop (2 hours)
+
+1. **Workload Identity end-to-end** (45 min)
+   - Create a User-Assigned Managed Identity
+   - Create a federated credential binding to a Kubernetes service account
+   - Deploy a pod and verify it can access Key Vault without a connection string
+2. **Defender for Containers alert tour** (30 min)
+   - Show Defender alerts for a vulnerable image
+   - Show CVE findings and remediation steps
+3. **Gatekeeper policy enforcement** (30 min)
+   - Deploy a constraint template (K8sAllowedRepos)
+   - Attempt to deploy a pod from an unapproved registry — observe the admission rejection
+4. **Network policy validation** (15 min)
+   - Deploy two pods in different namespaces
+   - Apply a deny-all NetworkPolicy; verify communication is blocked
+   - Apply a specific allow rule; verify communication is permitted
+
+---
+
+## Module 4 — Observability & Alerting
+
+**Duration:** ~8 hours | **Format:** Self-paced + 2-hour lab
+
+**Who attends:** Site Reliability Engineers, Platform Engineers
+
+### Microsoft Learn Resources
+
+| Topic | Module | Link |
+| --- | --- | --- |
+| Container Insights | Monitor AKS with Azure Monitor | [learn.microsoft.com](https://learn.microsoft.com/training/modules/monitor-aks/) |
+| Azure Managed Prometheus | Managed Prometheus for AKS | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-monitor/essentials/prometheus-metrics-enable) |
+| Azure Managed Grafana | Visualise metrics with Grafana | [learn.microsoft.com](https://learn.microsoft.com/azure/managed-grafana/overview) |
+| Log Analytics KQL | Write queries for AKS diagnostics | [learn.microsoft.com](https://learn.microsoft.com/training/paths/analyze-monitoring-data-with-kql/) |
+| Alert rules | Create and manage alert rules | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview) |
+
+### Observability Lab (2 hours)
+
+1. **KQL query exercises** (45 min) — Use the queries from the [Samples page](../../samples/) to find OOMKilled containers, pod restart storms, and image pull failures in the Lab Analytics workspace
+2. **Prometheus metrics exploration** (30 min) — Open Grafana, explore the built-in AKS dashboards, understand the node and pod metrics
+3. **Alert rule creation** (30 min) — Create a CPU pressure alert rule using Managed Prometheus; trigger it with a stress container; confirm the alert fires in Azure Monitor Alerts
+4. **Dashboard walkthrough** (15 min) — Walk through the recommended Grafana dashboards for production monitoring
+
+---
+
+## Module 5 — GitOps & Continuous Delivery
+
+**Duration:** ~6 hours | **Format:** Self-paced + 1.5-hour lab
+
+**Who attends:** DevOps Engineers, App Team
+
+### Microsoft Learn Resources
+
+| Topic | Module | Link |
+| --- | --- | --- |
+| GitOps concepts | GitOps with AKS and Flux v2 | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-arc/kubernetes/conceptual-gitops-flux2) |
+| Flux v2 AKS extension | Enable GitOps on AKS | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) |
+| CI/CD with GitHub Actions | Deploy to AKS from GitHub Actions | [learn.microsoft.com](https://learn.microsoft.com/training/paths/az-400-implement-for-devops/) |
+| Azure Container Registry | Build and push images | [learn.microsoft.com](https://learn.microsoft.com/training/modules/build-and-store-container-images/) |
+
+### GitOps Lab (1.5 hours)
+
+1. **Fork the reference repository** — Fork [Azure/gitops-flux2-kustomize-helm-mt](https://github.com/Azure/gitops-flux2-kustomize-helm-mt)
+2. **Bootstrap Flux** — Enable the Flux v2 AKS extension; point it at the forked repository
+3. **Make a configuration change via Git** — Edit a Kustomization value, commit and push; observe Flux reconcile the change without `kubectl apply`
+4. **Simulate a rollback** — Revert the commit in Git; observe Flux restore the previous state
+
+---
+
+## Module 6 — FinOps & Cost Governance
+
+**Duration:** ~4 hours | **Format:** Self-paced
+
+**Who attends:** FinOps Analysts, Platform Engineers
+
+### Microsoft Learn Resources
+
+| Topic | Module | Link |
+| --- | --- | --- |
+| AKS cost optimisation | Optimise AKS costs | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/best-practices-cost) |
+| Spot node pools | Use Spot VMs in AKS | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/spot-node-pool) |
+| Cost Analysis for AKS | AKS cost analysis add-on | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/cost-analysis) |
+| Azure Savings Plans | Compute savings plans | [learn.microsoft.com](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/savings-plan-compute-overview) |
+
+---
+
+## Applied Skills & Certifications
+
+### Applied Skills (Free — Recommended First)
+
+Applied Skills are practical, hands-on credentials that take 4–8 hours and are free through [learn.microsoft.com/credentials](https://learn.microsoft.com/credentials):
+
+| Applied Skill | Target Role | Link |
+| --- | --- | --- |
+| **Deploy containers by using Azure Kubernetes Service** | Platform Engineer, DevOps | [learn.microsoft.com](https://learn.microsoft.com/credentials/applied-skills/deploy-containers-by-using-azure-kubernetes-service/) |
+| **Configure secure access to your workloads using Azure networking** | Security Engineer | [learn.microsoft.com](https://learn.microsoft.com/credentials/applied-skills/configure-secure-workloads-use-azure-virtual-networking/) |
+| **Secure storage for Azure Files and Azure Blob Storage** | Platform Engineer | [learn.microsoft.com](https://learn.microsoft.com/credentials/applied-skills/secure-storage-azure-files-azure-blob-storage/) |
+
+### Microsoft Certifications
+
+| Certification | Focus | Who Should Pursue | Link |
+| --- | --- | --- | --- |
+| **AZ-104: Microsoft Azure Administrator** | Core Azure administration | Platform Engineers new to Azure | [learn.microsoft.com](https://learn.microsoft.com/certifications/azure-administrator/) |
+| **AZ-400: Designing and Implementing DevOps Solutions** | CI/CD, GitOps, monitoring | DevOps Engineers | [learn.microsoft.com](https://learn.microsoft.com/certifications/devops-engineer/) |
+| **AZ-500: Microsoft Azure Security Technologies** | Security controls, identity, Defender | Security Engineers | [learn.microsoft.com](https://learn.microsoft.com/certifications/azure-security-engineer/) |
+| **AZ-305: Azure Solutions Architect Expert** | End-to-end architecture design | Solution Architects | [learn.microsoft.com](https://learn.microsoft.com/certifications/azure-solutions-architect/) |
+
+### CNCF Certifications
+
+| Certification | Focus | Exam Provider |
+| --- | --- | --- |
+| **CKA — Certified Kubernetes Administrator** | Cluster administration, troubleshooting | [training.linuxfoundation.org](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) |
+| **CKAD — Certified Kubernetes Application Developer** | Workload design, Helm, network policies | [training.linuxfoundation.org](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/) |
+| **CKS — Certified Kubernetes Security Specialist** | Runtime security, supply chain, admission | [training.linuxfoundation.org](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/) |
+
+<Aside type="tip">
+  For most Platform Engineers working on this specialization, the recommended certification path is: **CKA → AZ-104 → AZ-400**. For Security Engineers: **CKS → AZ-500**. These cover 90% of the daily operational and security tasks.
+</Aside>
+
+---
+
+## Recommended Training Schedule
+
+This schedule assumes the customer team is partially available (not dedicated full-time to training). Adapt to customer availability and prior expertise.
+
+| Week | Phase | Training Activity | Estimated Hours | Attendees |
+| --- | --- | --- | --- | --- |
+| 1 | Kickoff | AKS Fundamentals self-paced | 8 | All roles |
+| 2–3 | Assessment | Module 3: Security deep-dive | 10 | Security + Platform |
+| 3–5 | Design | High-Level Design review sessions | 4 | All roles |
+| 5–6 | Build | Module 2: Operations workshop | 2 | Platform + SRE |
+| 7–8 | Build | Module 5: GitOps lab | 1.5 | DevOps + App Team |
+| 8–9 | Build | Module 4: Observability lab | 2 | SRE + Platform |
+| 9–10 | Build | Module 6: FinOps self-paced | 4 | FinOps + Platform |
+| 10–12 | Validation | Shadow / reverse-shadow operations | 10 | Platform + SRE |
+| 12–16 | Hypercare 30d | Daily stand-ups, guided incident response | 5 | All ops roles |
+| 16–24 | Hypercare 60/90d | Monthly check-ins, solo incident response | 2 | Platform + SRE |
+
+---
+
+## Knowledge Transfer Sign-Off Criteria
+
+Before the engagement is marked as closed, the customer team must demonstrate they can independently perform the following tasks without consultant assistance:
+
+| Task | Role | Method |
+| --- | --- | --- |
+| Upgrade a node pool to a new OS image | Platform Engineer | Live demonstration during Hypercare |
+| Rotate cluster certificates | Platform Engineer | Live demonstration |
+| Add a new node pool with a taint | Platform Engineer | Live demonstration |
+| Deploy a new application via GitOps (Git commit → cluster) | DevOps / App Team | Live demonstration |
+| Investigate and resolve a pod OOMKilled event | Site Reliability Engineer | Tabletop exercise |
+| Respond to a Defender for Containers security alert | Security Engineer | Tabletop exercise |
+| Produce a monthly cost report from Cost Analysis | FinOps | Screenshot walkthrough |
+
+The customer's team lead signs the Knowledge Transfer completion form (included in the [Knowledge Transfer Plan](../deliverables/kt-plan-template/)) after each demonstration is observed.

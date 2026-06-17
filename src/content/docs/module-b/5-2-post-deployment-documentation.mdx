@@ -8,6 +8,18 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
+## Checklist at a Glance
+
+| What you need | Count | Key evidence |
+|---|---|---|
+| Unique customers | **3** (last 12 months) | CI/CD lifecycle doc + triage runbook + platform-currency process |
+| CI/CD lifecycle doc | Required | Build → test → scan → sign → deploy via GitOps |
+| Triage runbook | Required | Covers incident classification, escalation, and resolution steps |
+| Platform-currency process | Required | AKS upgrade cadence, node image rotation, add-on update plan |
+| SLO/SLA tracking process | Required | Shows how SLOs are measured and reported post-deployment |
+
+---
+
 ## What the Auditor Checks
 
 The partner must provide **post-deployment documentation** showing that customers are successfully using the new service in Azure.
@@ -45,7 +57,7 @@ Evidence for **3 unique customers** with Kubernetes on Azure projects completed 
   The [runbook template](../../engagement/deliverables/runbook-template/) and
   [hypercare plan template](../../engagement/deliverables/hypercare-plan-template/)
   are designed to satisfy items 3 and 4 in this control. The
-  [HLD template](../../engagement/deliverables/hld-template/) covers items 1 and 5.
+  [High-Level Design template](../../engagement/deliverables/hld-template/) covers items 1 and 5.
 </Aside>
 
 ---

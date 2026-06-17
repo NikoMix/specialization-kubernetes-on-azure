@@ -16,16 +16,16 @@ The Word version is sectioned to match the IaC modules and parameters listed bel
 
 ## When to use this
 
-After the [HLD](../hld-template/) is signed off. The LLD is the build-ready document — a
-new engineer should be able to deploy the cluster end-to-end using only the LLD + IaC
+After the [High-Level Design](../hld-template/) is signed off. The Low-Level Design is the build-ready document — a
+new engineer should be able to deploy the cluster end-to-end using only the Low-Level Design and the infrastructure as code
 repo.
 
 ---
 
 ## Inputs
 
-- Signed HLD
-- IaC repo (Bicep / Terraform / ALZ Accelerator fork)
+- Signed [High-Level Design](../hld-template/)
+- Infrastructure as code repository (Bicep / Terraform / Azure Landing Zone Accelerator fork)
 - Entra tenant + subscription IDs
 
 ---
@@ -166,7 +166,7 @@ Link each [runbook](../runbook-template/) to the LLD section it operates on.
 
 ## Output
 
-Signed LLD PDF + linked IaC repo — primary evidence for B.3.1 alongside HLD.
+Signed Low-Level Design PDF and linked infrastructure as code repository — primary evidence for B.3.1 alongside the High-Level Design.
 
 ---
 

@@ -1,129 +1,339 @@
 ---
 title: Hypercare Plan Template
-description: 30/60/90-day hypercare plan template — on-call, SLO tracking, alert tuning, postmortem cadence, exit criteria.
+description: 30/60/90-day hypercare plan template — support model, alert catalog, incident action guides, escalation procedures, and exit criteria.
 sidebar:
   label: Hypercare Plan Template
   order: 5
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
-The Word version is structured for the 30/60/90 split with sign-off lines.
+import { Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="tip" title="Download the workfile">
 [📄 Download hypercare-plan-template.docx](/templates/deliverables/hypercare-plan-template.docx)
 </Aside>
 
-## When to use this
-
-From production go-live through hypercare exit (typically 30 / 60 / 90 days). The
-hypercare plan governs partner-side support during the customer team's first months
-operating the platform.
+Use this template from production go-live through hypercare exit (typically 30/60/90 days). The hypercare plan governs partner-side support during the customer team's first months operating the AKS platform.
 
 ---
 
 ## Inputs
 
-- Signed [HLD](../hld-template/) + [LLD](../lld-template/)
-- Completed [KT plan](../kt-plan-template/)
+- Signed [High-Level Design](../hld-template/) and [Low-Level Design](../lld-template/) documents
+- Completed [Knowledge Transfer Plan](../kt-plan-template/)
 - [Runbook catalogue](../runbook-template/)
-- Customer SLO definitions
+- Customer SLO definitions and on-call contact list
 
 ---
 
-## Template
+## Section 1 — Hypercare Scope
 
-### 1. Hypercare scope
+Define the boundaries of the hypercare engagement before go-live:
 
-- In-scope clusters, environments, workloads
-- In-scope incident severities (typically Sev1 + Sev2 only)
-- Out-of-scope (e.g., new feature work, capacity expansion)
+**In scope:**
+- Named AKS clusters (list by environment — production, staging)
+- Named workload namespaces
+- Severity 1 and Severity 2 incidents
 
-### 2. Support model
+**Out of scope:**
+- New feature development or new workload onboarding
+- Capacity expansion beyond the agreed node pool limits
+- Networking changes outside the agreed topology
+- Any cluster not listed in the scope section above
 
-| Phase | Days | Partner role | Customer role | Response SLA |
-|---|---|---|---|---|
-| Intensive | 0–30 | Embedded on-call shadow + drive | Embedded on-call learning | Sev1: 15min ; Sev2: 1h |
-| Standard | 31–60 | On-call backstop | Primary on-call | Sev1: 30min ; Sev2: 2h |
-| Exit | 61–90 | Office hours + escalation only | Sole on-call | Sev1: 1h ; Sev2: 4h |
+---
 
-### 3. On-call rota
+## Section 2 — Support Model
 
-| Week | Partner primary | Partner backup | Customer primary | Customer backup |
-|---|---|---|---|---|
-| | | | | |
+| Phase | Days | Partner Role | Customer Role | Severity 1 Response | Severity 2 Response |
+| --- | --- | --- | --- | --- | --- |
+| **Intensive** | 0–30 | Embedded on-call: drives incident response, customer observes | Co-responds and learns | 15 minutes | 1 hour |
+| **Standard** | 31–60 | On-call backstop: consulted within 30 min if customer cannot resolve | Primary on-call: drives incident response | 30 minutes | 2 hours |
+| **Exit** | 61–90 | Business hours escalation only (24h response target outside business hours) | Sole on-call | 1 hour | 4 hours |
 
-### 4. SLO tracking
+---
 
-| Workload | SLI | Objective | Window | Burn-rate alert |
-|---|---|---|---|---|
-| | | | | |
+## Section 3 — On-Call Rota
 
-Weekly SLO review meeting — owner, attendees, cadence.
+| Week | Partner Primary | Partner Backup | Customer Primary | Customer Backup |
+| --- | --- | --- | --- | --- |
+| Week 1–2 | | | | |
+| Week 3–4 | | | | |
+| Week 5–8 | | | | |
+| Week 9–12 | | | | |
 
-### 5. Alert tuning
+Include mobile numbers, time zones, and escalation paths in the private rota document (do not include personal contact details in the shared evidence package).
 
-- Baseline alert list pulled from LLD section 9
-- Tuning log (table — alert, action, date, before/after fire rate)
-- Goal: &lt; 5 actionable Sev2 alerts per week per cluster by day 60
+---
 
-### 6. Incident handling
+## Section 4 — Severity Definitions
 
-- Ticketing system + integration (ServiceNow / Jira / GitHub Issues)
-- Sev1 bridge protocol
-- Comms templates (customer, internal, external)
-- Postmortem template (use [the runbook template](../runbook-template/) as a starting point)
-- Postmortem review cadence (weekly during intensive, biweekly after)
+| Severity | Description | Example | Initial Response | Target Resolution |
+| --- | --- | --- | --- | --- |
+| **Sev 1 — Critical** | Complete production outage or data loss imminent | All pods in a namespace in CrashLoopBackOff; cluster API server unreachable | 15 min (Intensive phase) | 4 hours |
+| **Sev 2 — High** | Significant degradation with business impact | Autoscaler stuck, image pull failures affecting deployments | 1 hour | 8 hours |
+| **Sev 3 — Medium** | Non-critical degradation or single workload affected | One pod OOMKilled repeatedly, cert nearing expiry | 4 hours | 24 hours |
+| **Sev 4 — Low** | Informational or advisory | Advisor recommendation, non-urgent tuning | Next business day | Next sprint |
 
-### 7. Change management
+---
 
-- IaC change PR review SLA
-- GitOps reconciliation incident protocol
-- AKS / node-image upgrade window
-- Deployment Safeguards enforcement transition (Warning → Enforcement) timeline
+## Section 5 — Alert Catalog
 
-### 8. Periodic activities
+The following alerts should be configured during the build phase and validated during Hypercare. Thresholds are starting points — tune based on observed cluster behaviour.
 
-| Activity | Cadence | Owner |
-|---|---|---|
-| Defender Secure Score review | Weekly | SecOps |
-| Azure Advisor Reliability Review | Biweekly | Platform lead |
-| Cost review (Karpenter + Savings) | Monthly | FinOps |
-| DR drill | At day 60 + day 90 | Platform lead |
-| Container Insights cost review | Monthly | Platform on-call |
+### Node-Level Alerts
 
-### 9. Hypercare exit criteria
+| Alert Name | Condition | Threshold | Severity | Alert Type |
+| --- | --- | --- | --- | --- |
+| Node NotReady | `kube_node_status_condition{condition="Ready",status="false"} == 1` | Sustained > 5 min | Sev 1 | Prometheus |
+| Node CPU Saturation | Node CPU usage > threshold | > 85% over 5 min average | Sev 2 | Prometheus |
+| Node Memory Pressure | `kube_node_status_condition{condition="MemoryPressure",status="true"}` | Any occurrence | Sev 2 | Prometheus |
+| Node Disk Pressure | `kube_node_status_condition{condition="DiskPressure",status="true"}` | Any occurrence | Sev 2 | Prometheus |
+| Node PID Pressure | `kube_node_status_condition{condition="PIDPressure",status="true"}` | Any occurrence | Sev 2 | Prometheus |
 
-- [ ] All [Definition of Done](../../definition-of-done/) items green
-- [ ] No open Sev1 incidents
-- [ ] Customer on-call team has executed all runbooks at least once in **solo** mode (per [KT plan](../kt-plan-template/))
-- [ ] DR drill executed with documented RTO / RPO met
-- [ ] Alert noise ≤ target (set in section 5)
-- [ ] Customer signs B.5.1 acceptance
-- [ ] Final report + as-built delivered + lessons learned harvested
+### Pod-Level Alerts
 
-### 10. Final report contents
+| Alert Name | Condition | Threshold | Severity | Alert Type |
+| --- | --- | --- | --- | --- |
+| Pod CrashLoopBackOff | `kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}` | Any pod in production namespace | Sev 1 | Prometheus |
+| Container OOMKilled | ContainerInventory where ContainerStatusReason == "OOMKilled" | Any occurrence | Sev 2 | Container Insights (KQL) |
+| Pending Pods | `kube_pod_status_phase{phase="Pending"} > 0` | Sustained > 15 min | Sev 2 | Prometheus |
+| Image Pull Failure | KubeEvents where Reason == "Failed" and Message has "pull image" | Any occurrence in production namespace | Sev 3 | Container Insights (KQL) |
+| High Pod Restart Rate | `increase(kube_pod_container_status_restarts_total[1h]) > 5` | Any container > 5 restarts/hour | Sev 3 | Prometheus |
 
-- Summary of incidents + postmortems
-- SLO performance over hypercare
-- Outstanding risks + recommendations
-- Engagement retrospective with customer (NPS-style)
+### Cluster Control Plane Alerts
+
+| Alert Name | Condition | Threshold | Severity | Alert Type |
+| --- | --- | --- | --- | --- |
+| API Server Error Rate | `rate(apiserver_request_total{code=~"5.."}[5m]) / rate(apiserver_request_total[5m])` | > 1% | Sev 1 | Prometheus |
+| etcd Leader Changes | `increase(etcd_server_leader_changes_seen_total[1h]) > 3` | > 3 changes/hour | Sev 1 | Prometheus |
+| Certificate Expiry | cert-manager CertificateRequest failures | Any failure | Sev 2 | Kubernetes events |
+| Deployment Rollout Stuck | `kube_deployment_status_observed_generation != kube_deployment_status_metadata_generation` | Sustained > 10 min | Sev 2 | Prometheus |
+
+### Security Alerts
+
+| Alert Name | Source | What It Detects | Severity |
+| --- | --- | --- | --- |
+| Privileged container launched | Defender for Containers | Pod scheduled with privileged: true | Sev 1 |
+| Shell in container | Defender for Containers | Interactive shell execution in running container | Sev 1 |
+| Image with critical CVE deployed | Defender for Containers | Container image with unpatched critical vulnerability | Sev 2 |
+| Suspicious process in container | Defender for Containers | Process execution anomaly | Sev 2 |
+| Exposed dashboard detected | Defender for Containers | Kubernetes dashboard exposed without auth | Sev 1 |
+
+### Alert Tuning Log
+
+Track alert tuning during Hypercare. Target: fewer than 5 actionable Severity 2 alerts per cluster per week by Day 60.
+
+| Alert Name | Original Threshold | Tuned Threshold | Date | Reason | Fire Rate Before | Fire Rate After |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
+
+---
+
+## Section 6 — Incident Action Guides
+
+For each of the top 10 incident types, follow the Detect → Diagnose → Contain → Recover → Review cycle.
+
+### Action Guide 1 — Node NotReady
+
+**Detect:** Azure Monitor alert fires for `kube_node_status_condition{condition="Ready",status="false"}` sustained > 5 min.
+
+<Steps>
+1. **Diagnose** — Identify the affected node: `kubectl get nodes -o wide`. Describe the node for recent events: `kubectl describe node <node-name>`. Check if it is a transient network issue by checking Azure Portal → AKS → Node pools → Nodes.
+
+2. **Contain** — Cordon the node to prevent new pod scheduling: `kubectl cordon <node-name>`. Drain existing pods (with a 120-second grace period): `kubectl drain <node-name> --ignore-daemonsets --delete-emptydir-data --grace-period=120`.
+
+3. **Recover** — If the node does not recover within 10 minutes after drain, delete it from the node pool. The Virtual Machine Scale Set (VMSS) will provision a replacement automatically. Verify new node joins and is Ready: `kubectl get nodes -w`.
+
+4. **Review** — Check if the node failure was caused by a kernel issue, hardware failure (check Azure Service Health), or resource exhaustion. File a post-incident review if Severity 1.
+</Steps>
+
+### Action Guide 2 — Pod CrashLoopBackOff
+
+**Detect:** Prometheus alert fires or Defender alert triggered. Symptom: pod repeatedly crashing, restart count increasing.
+
+<Steps>
+1. **Diagnose** — Check pod logs from the crashing container: `kubectl logs <pod-name> --previous`. Describe the pod for events: `kubectl describe pod <pod-name>`. Check if the crash is due to OOMKill, application error, or failed liveness probe.
+
+2. **Contain** — If the crash is causing cascading failures, scale down the deployment temporarily: `kubectl scale deployment <name> --replicas=0`. Alert the application team.
+
+3. **Recover** — Fix the root cause (adjust memory limits, fix application configuration, correct liveness probe settings). Redeploy via GitOps — do not apply changes manually. Scale back up once the fix is reconciled.
+
+4. **Review** — Update resource limits in the Low-Level Design if the pod crashed due to insufficient memory. If a liveness probe was misconfigured, review the probe settings with the application team.
+</Steps>
+
+### Action Guide 3 — Image Pull Failure
+
+**Detect:** Container Insights KQL alert: `KubeEvents where Reason == "Failed" and Message has "Failed to pull image"`.
+
+<Steps>
+1. **Diagnose** — Check the pod's events: `kubectl describe pod <pod-name>`. Identify the failing image and registry. Common causes: ACR firewall rules blocking the node subnet, Workload Identity misconfiguration, image tag does not exist.
+
+2. **Contain** — If this is a new deployment, roll back via GitOps: revert the Flux Kustomization or HelmRelease to the previous commit.
+
+3. **Recover** — Fix the root cause: check ACR network rules allow the AKS node subnet CIDR, verify the Kubelet Managed Identity has the ACR Pull role assignment, verify the image tag exists in ACR. Trigger reconciliation: `flux reconcile kustomization <name>`.
+
+4. **Review** — Add an ACR connectivity smoke test to the CI/CD pipeline so image pull failures are caught before deployment reaches production.
+</Steps>
+
+### Action Guide 4 — Certificate Expiry
+
+**Detect:** cert-manager CertificateRequest fails. Azure Monitor alert or Grafana dashboard shows certificate nearing expiry.
+
+<Steps>
+1. **Diagnose** — List certificates and their expiry: `kubectl get certificates -A`. For certificates managed via Key Vault, check the Key Vault certificate expiry in the Azure Portal.
+
+2. **Contain** — If the certificate has already expired, patch the application to accept a grace period (if possible) or temporarily disable TLS termination on non-public endpoints while renewal is in progress.
+
+3. **Recover** — For cert-manager-managed certificates, force renewal: `kubectl delete secret <tls-secret-name>` — cert-manager will re-issue automatically. For Key Vault certificates, renew via the Azure Portal or via the Azure CLI.
+
+4. **Review** — Confirm cert-manager alert thresholds include a 30-day expiry warning to allow time for renewal. Verify the cluster issuer configuration is correct and the Workload Identity binding for cert-manager is healthy.
+</Steps>
+
+### Action Guide 5 — Persistent Volume Claim (PVC) Mount Failure
+
+**Detect:** Pod stuck in `Pending` or `ContainerCreating` state. Pod events show `FailedMount` or `timeout expired waiting for volumes`.
+
+<Steps>
+1. **Diagnose** — Describe the pod: `kubectl describe pod <pod-name>`. Identify the PVC name. Describe the PVC: `kubectl describe pvc <pvc-name>`. Check if the PVC is `Bound` and the Azure Disk or Azure Files is accessible.
+
+2. **Contain** — If a node-level issue is preventing the disk from attaching, cordon and drain the node. The pod will reschedule to another node.
+
+3. **Recover** — If the disk is orphaned (detached but not released), delete the PVC and recreate it (only if data recovery is not required). For zone-related failures, verify the node pool and PVC are in the same Availability Zone.
+
+4. **Review** — Consider using zone-redundant storage (ZRS) Azure Disks for production workloads that span multiple Availability Zones to avoid zone-pinned attachment failures.
+</Steps>
+
+---
+
+## Section 7 — Escalation Procedures
+
+### Internal Escalation Path
+
+```
+On-Call Engineer
+    ↓ (no resolution in 30 min for Sev1)
+Platform Engineering Lead
+    ↓ (no resolution in 60 min for Sev1)
+Engagement Manager
+    ↓ (sustained outage > 2 hours)
+Microsoft Partner Technical Advisor (CSAM / FastTrack)
+```
+
+### Microsoft Support Escalation
+
+For infrastructure-level failures (etcd instability, Azure platform incidents, AKS control plane issues):
+
+1. Open an Azure Support ticket at [portal.azure.com/#view/Microsoft_Azure_Support](https://portal.azure.com/#view/Microsoft_Azure_Support)
+2. Set severity to **Critical (A)** for production outages
+3. Reference the AKS cluster Resource ID in the ticket
+4. Share `kubectl describe node` and control plane diagnostic logs
+
+**Microsoft Support SLAs:**
+
+| Support Plan | Sev A (Initial Response) | Sev B | Sev C |
+| --- | --- | --- | --- |
+| Unified (Partner) | 15 minutes | 2 hours | 8 hours |
+| Premier | 15 minutes | 4 hours | 8 hours |
+| Developer | — | — | 8 hours |
+
+### Communication Templates
+
+**Sev 1 Internal Alert (Slack/Teams):**
+```
+🔴 SEV 1 INCIDENT — [Customer Name] AKS Production
+Time: [HH:MM UTC]
+Impact: [Brief description of user-facing impact]
+Cluster: [AKS cluster name / resource group]
+On-call lead: [Name]
+Bridge: [Call link]
+Status: Investigating
+```
+
+**Customer-Facing Status Update (every 30 min during Sev 1):**
+```
+[HH:MM UTC] Update — [Customer Name] AKS Incident
+Current status: [Investigating / Identified / Remediating / Resolved]
+Impact: [What is affected]
+Next update: [HH:MM UTC]
+```
+
+---
+
+## Section 8 — Periodic Hypercare Activities
+
+| Activity | Cadence | Owner | Tooling |
+| --- | --- | --- | --- |
+| Defender Secure Score review | Weekly | Security Engineer | Defender for Cloud portal |
+| Azure Advisor Reliability Review | Bi-weekly | Platform Engineer | Azure Advisor |
+| Cost review (node pool sizing, Spot usage, Savings Plans) | Monthly | FinOps | Cost Analysis AKS add-on |
+| Container image vulnerability scan review | Weekly | Security Engineer | Defender for Containers |
+| Cluster version and node image currency check | Weekly | Platform Engineer | `az aks get-upgrades` |
+| Alert noise review against tuning target | Weekly | On-call lead | Azure Monitor |
+| Disaster recovery drill | At Day 60 and Day 90 | Platform Engineer | Manual / Chaos Studio |
+| SLO performance review | Weekly | Engagement Manager + Customer lead | Grafana / Azure Monitor |
+| Post-incident review (if applicable) | Within 72h of Sev 1/2 | On-call lead | Shared postmortem doc |
+
+---
+
+## Section 9 — SLO Tracking
+
+Define per-workload Service Level Objectives before go-live. Review weekly during Intensive Hypercare.
+
+| Workload | Service Level Indicator | Objective | Measurement Window | Burn-Rate Alert Threshold |
+| --- | --- | --- | --- | --- |
+| [Workload name] | HTTP 5xx error rate | < 0.1% | 30-day rolling | 1% burn in 1h |
+| [Workload name] | P99 latency | < 500ms | 30-day rolling | P99 > 1s in 5 min |
+| [Workload name] | Availability | 99.9% | 30-day rolling | 5 min consecutive downtime |
+
+---
+
+## Section 10 — Post-Incident Review Template
+
+Complete within 72 hours of any Severity 1 or Severity 2 incident:
+
+| Field | Content |
+| --- | --- |
+| Incident ID | |
+| Date and Time | |
+| Duration | |
+| Severity | |
+| Summary | |
+| Timeline | (bullet list of key events with timestamps) |
+| Root Cause | |
+| Contributing Factors | |
+| Impact | (user-facing + business impact) |
+| What Went Well | |
+| What Can Be Improved | |
+| Action Items | (owner, due date for each) |
+
+---
+
+## Section 11 — Hypercare Exit Criteria
+
+The partner confirms Hypercare is complete when all the following are satisfied:
+
+- [ ] No open Severity 1 or Severity 2 incidents at exit date
+- [ ] Customer on-call team has executed all runbooks in solo mode (per the [Knowledge Transfer Plan](../kt-plan-template/))
+- [ ] Alert noise is at or below the tuning target from Section 5 (fewer than 5 actionable Severity 2 alerts per cluster per week)
+- [ ] Disaster recovery drill executed with documented Recovery Time Objective and Recovery Point Objective results
+- [ ] All post-incident reviews completed and action items closed
+- [ ] Final Hypercare report delivered and signed by the customer
+- [ ] Evidence Tracker updated with all hypercare-period evidence artefacts
 
 ---
 
 ## Output
 
-- Signed hypercare exit document — evidence for B.5.1 (customer sign-off) and B.5.2
-- Postmortem repository (links)
-- Lessons learned issues filed in this repo (see [innersource](../../../innersource/contributing/))
+- Signed Hypercare exit document — evidence for B.5.1 (customer sign-off) and B.5.2 (post-deployment documentation)
+- Post-incident review repository (links stored in the Evidence Tracker)
+- Lessons learned filed as issues in this repository (see [Contributing](../../../innersource/contributing/))
 
 ---
 
-## Reuse & contribute back
+## Reuse & Contribute Back
 
-Every hypercare exit produces lessons. Harvest at least three things back into this
-repo:
+Every hypercare exit produces lessons. Harvest at least three things back into this repository:
 
-1. New runbook (or runbook update)
-2. New WAF question (or scoring criteria)
-3. New control gap / template improvement
+1. A new or updated runbook (add to the runbook catalogue)
+2. A new Well-Architected Review question or scoring criteria (if a gap was found in the design)
+3. An alert threshold update or new alert rule (add to Section 5 of this template)

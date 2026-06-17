@@ -1,0 +1,150 @@
+---
+title: Resources
+description: Curated Azure Architecture Center references, Microsoft GitHub repositories, and official documentation for Kubernetes on Azure engagements.
+sidebar:
+  order: 5
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+
+Curated reference materials, architecture blueprints, and official tooling to accelerate every AKS engagement.
+
+---
+
+## Azure Architecture Center — Reference Architectures
+
+The Azure Architecture Center is the authoritative source for proven deployment patterns. Use these as the starting point for any customer design:
+
+| Architecture | When to Use | Link |
+| --- | --- | --- |
+| **AKS Baseline** | First production AKS workload, single region, baseline security posture | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks) |
+| **AKS Secure Baseline for Regulated Workloads** | PCI-DSS, HIPAA, FedRAMP, EU Sovereign, FSI environments requiring strict isolation | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-pci/aks-pci-intro) |
+| **AKS Mission-Critical** | Active/active or active/passive high-availability across Azure paired regions | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-mission-critical/mission-critical-intro) |
+| **Microservices with Azure Container Apps** | APIs and microservices with scale-to-zero; avoids cluster operations burden | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/example-scenario/serverless/microservices-with-container-apps) |
+| **AKS for Microservices** | Decomposed microservices architecture with distributed tracing and independent scaling | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices) |
+| **Multi-region AKS with Azure Front Door** | Global load balancing with health-probe-driven regional failover | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-mission-critical/mission-critical-intro) |
+| **AKS Day-2 Operations Guide** | Operational guidance for post-deployment cluster management and upgrades | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/operator-guides/aks/day-2-operations-guide) |
+| **Secure Access to AKS from Anywhere** | Zero-trust access patterns for developer and operator access to private clusters | [learn.microsoft.com](https://learn.microsoft.com/azure/architecture/guide/security/access-azure-kubernetes-service-cluster-api-server) |
+
+---
+
+## Cloud Adoption Framework — AKS Scenario
+
+The Cloud Adoption Framework (CAF) provides the governance and organisational structure that wraps around the technical deployment:
+
+| Resource | Description | Link |
+| --- | --- | --- |
+| **AKS in the Cloud Adoption Framework** | Full scenario guidance from strategy through management | [learn.microsoft.com](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/) |
+| **AKS Landing Zone Accelerator** | Enterprise-ready Bicep and Terraform templates aligned to CAF/ALZ; accepted for A.3.1 evidence | [learn.microsoft.com](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/landing-zone-accelerator) |
+| **Azure Landing Zone Design** | Foundation management group hierarchy, subscriptions, policies, and networking | [learn.microsoft.com](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/) |
+| **AKS Security Baseline** | Microsoft Cloud Security Benchmark controls mapped to AKS | [learn.microsoft.com](https://learn.microsoft.com/security/benchmark/azure/baselines/azure-kubernetes-service-security-baseline) |
+| **AKS Cost Optimisation Guide** | Best practices for node sizing, Spot nodes, Savings Plans, and Karpenter consolidation | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/best-practices-cost) |
+
+---
+
+## Microsoft GitHub Repositories
+
+### Infrastructure as Code & Accelerators
+
+| Repository | Description | Stars |
+| --- | --- | --- |
+| [Azure/AKS-Landing-Zone-Accelerator](https://github.com/Azure/AKS-Landing-Zone-Accelerator) | Bicep and Terraform templates for a full AKS Landing Zone with ALZ integration | ★★★★ |
+| [Azure/AKS-Construction](https://github.com/Azure/AKS-Construction) | AKS Construction Helper — opinionated Bicep templates for common AKS topologies with a web configurator | ★★★★ |
+| [Azure/azure-quickstart-templates](https://github.com/Azure/azure-quickstart-templates) | ARM and Bicep quick-start samples including AKS baselines | ★★★★ |
+| [Azure/terraform-azurerm-aks](https://github.com/Azure/terraform-azurerm-aks) | Azure Verified Module (AVM) for AKS — production-grade Terraform module | ★★★ |
+| [azure/bicep-registry-modules](https://github.com/Azure/bicep-registry-modules) | Azure Verified Modules (AVM) for Bicep including AKS cluster, ACR, Key Vault, and networking | ★★★★ |
+
+### GitOps & Application Delivery
+
+| Repository | Description |
+| --- | --- |
+| [Azure/gitops-flux2-kustomize-helm-mt](https://github.com/Azure/gitops-flux2-kustomize-helm-mt) | Multi-tenant Flux v2 reference using Kustomize and Helm — starting point for the GitOps section of the build phase |
+| [microsoft/bedrock](https://github.com/microsoft/bedrock) | GitOps infrastructure scaffolding with Helm and Flux patterns |
+| [Azure/app-templates](https://github.com/Azure/app-templates) | Application templates for AKS showing end-to-end CI/CD from code to cluster |
+
+### Security & Compliance
+
+| Repository | Description |
+| --- | --- |
+| [Azure/azure-policy](https://github.com/Azure/azure-policy) | Azure Policy definitions and AKS-specific Gatekeeper constraint templates |
+| [Azure/notation-azure-plugin](https://github.com/Azure/notation-azure-plugin) | Notation plugin for signing container images using Azure Key Vault certificates |
+| [open-policy-agent/gatekeeper-library](https://github.com/open-policy-agent/gatekeeper-library) | Community OPA Gatekeeper constraint template library for Kubernetes policy enforcement |
+
+### Observability & Monitoring
+
+| Repository | Description |
+| --- | --- |
+| [microsoft/AzureMonitorCommunity](https://github.com/microsoft/AzureMonitorCommunity) | Community-contributed Azure Monitor alert rules, workbooks, and dashboards |
+| [Azure/prometheus-collector](https://github.com/Azure/prometheus-collector) | Azure Managed Prometheus collector reference configurations for AKS |
+| [grafana/grafana](https://github.com/grafana/grafana) | Grafana dashboards — use the AKS-specific dashboards available in the Grafana community |
+
+### Samples & Demos
+
+| Repository | Description |
+| --- | --- |
+| [Azure-Samples/aks-store-demo](https://github.com/Azure-Samples/aks-store-demo) | Full-stack AKS demo app with microservices, Dapr, Azure Service Bus, Azure OpenAI — ideal for customer demonstrations |
+| [Azure-Samples/azure-voting-app-redis](https://github.com/Azure-Samples/azure-voting-app-redis) | Classic AKS quick-start app for validating cluster connectivity |
+| [Azure-Samples/aks-workload-identity](https://github.com/Azure-Samples/aks-workload-identity) | Demonstrates Workload Identity with Azure Key Vault for pod-level secret access |
+| [Azure-Samples/aks-fabrikam-dronedelivery](https://github.com/Azure-Samples/aks-fabrikam-dronedelivery) | Reference microservices application using the AKS secure baseline patterns |
+
+---
+
+## Microsoft Assessments
+
+Use these assessments at the appropriate phase of the engagement to produce mandatory audit evidence:
+
+| Assessment | Phase | Produces Evidence For | Link |
+| --- | --- | --- | --- |
+| **Azure Well-Architected Review** | Design phase (before deployment) | B.3.2, A.2.2 | [learn.microsoft.com/assessments/azure-architecture-review](https://learn.microsoft.com/en-us/assessments/azure-architecture-review/) |
+| **Azure Landing Zone Review** | Design phase | A.3.1 (multi-region/zone confirmation) | [learn.microsoft.com/assessments](https://learn.microsoft.com/assessments/) |
+| **Cloud Adoption Security Review** | Assessment phase | B.2.1, A.2.1 | [learn.microsoft.com/assessments](https://learn.microsoft.com/assessments/) |
+| **Microsoft Azure Well-Architected Assessment** | Post-deployment | Continuous improvement evidence | [learn.microsoft.com/assessments/azure-architecture-review](https://learn.microsoft.com/en-us/assessments/azure-architecture-review/) |
+
+<Aside type="tip">
+  The **Azure Well-Architected Review** at [learn.microsoft.com/assessments/azure-architecture-review](https://learn.microsoft.com/en-us/assessments/azure-architecture-review/) is the primary mandatory assessment for controls B.3.2 and A.2.2. Always export the PDF report — it is direct audit evidence. Run it before deployment, not after.
+</Aside>
+
+---
+
+## Official Product Documentation
+
+<CardGrid>
+  <Card title="AKS Documentation" icon="document">
+    Full AKS product documentation including quickstarts, concepts, and how-to guides.
+    [learn.microsoft.com/azure/aks](https://learn.microsoft.com/azure/aks/)
+  </Card>
+  <Card title="Defender for Containers" icon="shield">
+    Container security posture management, runtime threat detection, and vulnerability scanning.
+    [learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction)
+  </Card>
+  <Card title="Azure Policy for AKS" icon="approve-check-circle">
+    Gatekeeper-based policy enforcement, Deployment Safeguards, and compliance reporting.
+    [learn.microsoft.com/azure/aks/use-azure-policy](https://learn.microsoft.com/azure/aks/use-azure-policy)
+  </Card>
+  <Card title="Flux v2 AKS Extension" icon="rocket">
+    GitOps with Flux v2 as an AKS extension — cluster configuration and app deployment.
+    [learn.microsoft.com/azure/aks/gitops-flux2](https://learn.microsoft.com/azure/azure-arc/kubernetes/conceptual-gitops-flux2)
+  </Card>
+  <Card title="Azure Monitor Container Insights" icon="star">
+    Log, metric, and performance data collection for AKS clusters.
+    [learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview](https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview)
+  </Card>
+  <Card title="Workload Identity" icon="approve-check">
+    Federated identity for pods to access Azure resources without storing credentials.
+    [learn.microsoft.com/azure/aks/workload-identity-overview](https://learn.microsoft.com/azure/aks/workload-identity-overview)
+  </Card>
+</CardGrid>
+
+---
+
+## CNCF & Community Resources
+
+| Resource | Description | Link |
+| --- | --- | --- |
+| **CNCF Landscape** | Curated map of cloud-native tools and projects | [landscape.cncf.io](https://landscape.cncf.io/) |
+| **Kubernetes Documentation** | Official Kubernetes concepts, API reference, and tasks | [kubernetes.io/docs](https://kubernetes.io/docs/) |
+| **Flux Documentation** | Flux v2 official docs — bootstrapping, Kustomization, HelmRelease, alerts | [fluxcd.io/flux/](https://fluxcd.io/flux/) |
+| **OPA Gatekeeper** | Policy enforcement for Kubernetes using Rego constraint templates | [open-policy-agent.github.io/gatekeeper](https://open-policy-agent.github.io/gatekeeper/) |
+| **cert-manager** | Automated TLS certificate management for Kubernetes workloads | [cert-manager.io](https://cert-manager.io/) |
+| **External Secrets Operator** | Synchronise secrets from Azure Key Vault, AWS SSM, and others into Kubernetes | [external-secrets.io](https://external-secrets.io/) |
+| **KEDA** | Kubernetes Event-Driven Autoscaling — HTTP, queue, and custom scalers | [keda.sh](https://keda.sh/) |

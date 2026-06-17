@@ -1,6 +1,6 @@
 ---
-title: Knowledge Transfer (KT) Plan Template
-description: KT plan template — shadow / reverse-shadow / solo model for the customer platform team, per-runbook sign-off.
+title: Knowledge Transfer Plan Template
+description: Structured knowledge transfer plan — shadow/reverse-shadow/solo model, Microsoft Learn training modules, role-based certification paths, and sign-off criteria.
 sidebar:
   label: KT Plan Template
   order: 4
@@ -8,81 +8,118 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The Word tracker carries the runbook KT matrix plus the conceptual topic table.
-
 <Aside type="tip" title="Download the workfile">
 [📄 Download kt-plan-template.docx](/templates/deliverables/kt-plan-template.docx)
 </Aside>
 
-## When to use this
+Knowledge transfer is not a one-day event — it runs in parallel with the build and pilot phases, starting in week 5 of the engagement and continuing through the end of Hypercare. The goal is for the customer team to operate AKS independently before the partner steps back.
 
-From the start of **Pilot** through **Hypercare**. KT is not a one-day event — it runs
-in parallel with build + pilot work.
+See also the [Training Guide](../../training-guide/) for the full Microsoft Learn module catalog and recommended training schedule.
 
 ---
 
 ## Inputs
 
-- Customer platform team roster (with role + Kubernetes experience baseline)
+- Customer platform team roster (with role and Kubernetes experience baseline)
 - [Runbook catalogue](../runbook-template/)
-- HLD + LLD
-- IaC + GitOps repos
+- Signed [High-Level Design](../hld-template/) and [Low-Level Design](../lld-template/)
+- Infrastructure as Code and GitOps repository access
 
 ---
 
-## Model — shadow / reverse-shadow / solo
+## Section 1 — Shadow / Reverse-Shadow / Solo Model
 
-| Stage | Who drives | Who observes | Sign-off |
-|---|---|---|---|
-| **Shadow** | Partner | Customer | Customer acknowledges they observed |
-| **Reverse-shadow** | Customer | Partner | Partner signs off — customer executed correctly |
-| **Solo** | Customer | (no one) | Customer self-signs after first independent execution |
+Every operational task progresses through three stages before it is considered transferred:
 
-Each runbook progresses through all three stages.
+| Stage | Who Drives | Who Observes | Sign-Off Condition |
+| --- | --- | --- | --- |
+| **Shadow** | Partner consultant | Customer team member | Customer acknowledges they observed the full procedure |
+| **Reverse-shadow** | Customer team member | Partner consultant | Partner signs off that customer executed correctly without coaching |
+| **Solo** | Customer team member | No one | Customer self-signs after first fully independent execution |
 
 ---
 
-## Template — KT tracker
+## Section 2 — Knowledge Transfer Tracker
 
-| Topic | Stage | Date | Driver | Observer | Notes | Sign-off |
-|---|---|---|---|---|---|---|
-| RB-01 cordon/drain | Shadow | | | | | |
-| RB-01 cordon/drain | Reverse-shadow | | | | | |
-| RB-01 cordon/drain | Solo | | | | | |
-| RB-02 node-image upgrade | Shadow | | | | | |
-| ... (one row per stage per runbook) | | | | | | |
+Complete one row per stage per runbook:
 
-### Conceptual topics (instructor-led — single session each)
+| Topic | Stage | Scheduled Date | Actual Date | Driver | Observer | Pass / Fail | Sign-Off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RB-01 Cordon and drain a node | Shadow | | | | | | |
+| RB-01 Cordon and drain a node | Reverse-shadow | | | | | | |
+| RB-01 Cordon and drain a node | Solo | | | | | | |
+| RB-02 Node image upgrade | Shadow | | | | | | |
+| RB-02 Node image upgrade | Reverse-shadow | | | | | | |
+| RB-02 Node image upgrade | Solo | | | | | | |
+| RB-03 Cluster version upgrade | Shadow | | | | | | |
+| RB-03 Cluster version upgrade | Reverse-shadow | | | | | | |
+| RB-03 Cluster version upgrade | Solo | | | | | | |
+| RB-04 Certificate rotation | Shadow | | | | | | |
+| RB-04 Certificate rotation | Reverse-shadow | | | | | | |
+| RB-04 Certificate rotation | Solo | | | | | | |
+| RB-05 GitOps rollback | Shadow | | | | | | |
+| RB-05 GitOps rollback | Reverse-shadow | | | | | | |
+| RB-05 GitOps rollback | Solo | | | | | | |
+| RB-06 Incident response — CrashLoopBackOff | Shadow | | | | | | |
+| RB-06 Incident response — CrashLoopBackOff | Reverse-shadow | | | | | | |
+| RB-06 Incident response — CrashLoopBackOff | Solo | | | | | | |
+| RB-07 Incident response — Node NotReady | Shadow | | | | | | |
+| RB-07 Incident response — Node NotReady | Reverse-shadow | | | | | | |
+| RB-07 Incident response — Node NotReady | Solo | | | | | | |
 
-| Topic | Date | Instructor | Attendees | Sign-off |
-|---|---|---|---|---|
-| AKS architecture overview | | | | |
-| Networking (CNI, ingress, egress) | | | | |
-| Identity (Entra, Workload Identity) | | | | |
-| GitOps with Flux v2 | | | | |
-| Defender for Containers + Azure Policy | | | | |
-| Observability (Container Insights, Managed Prometheus / Grafana) | | | | |
-| Cost optimisation (Karpenter, Spot, Savings Plans) | | | | |
-| Incident response model | | | | |
+---
 
-### Certification path
+## Section 3 — Conceptual Training Modules
 
-| Engineer | Target cert (CKA / CKAD / CKS / AZ-104 / AZ-400) | Target date | Status |
-|---|---|---|---|
+These topics are delivered as instructor-led sessions (60–90 minutes each). Each session should be recorded for team members who cannot attend live.
+
+| Topic | Recommended Module | Microsoft Learn Link | Session Date | Instructor | Attendees | Sign-Off |
+| --- | --- | --- | --- | --- | --- | --- |
+| AKS architecture and components | Introduction to AKS | [learn.microsoft.com](https://learn.microsoft.com/training/modules/intro-to-azure-kubernetes-service/) | | | | |
+| Networking (CNI, ingress, egress, DNS) | AKS network design | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-network-design-azure-container-network-interface/) | | | | |
+| Identity (Entra, Workload Identity, Kubernetes RBAC) | Workload Identity | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-workload-identity/) | | | | |
+| GitOps with Flux v2 | GitOps with Flux | [learn.microsoft.com](https://learn.microsoft.com/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2) | | | | |
+| Security (Defender for Containers, Azure Policy, Gatekeeper) | AKS Security | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-security/) | | | | |
+| Observability (Container Insights, Managed Prometheus, Grafana) | Monitor AKS | [learn.microsoft.com](https://learn.microsoft.com/training/modules/monitor-aks/) | | | | |
+| Cost optimisation (node pools, Spot VMs, Savings Plans) | AKS cost best practices | [learn.microsoft.com](https://learn.microsoft.com/azure/aks/best-practices-cost) | | | | |
+| Incident response model | Hypercare procedures | [Hypercare Plan](../hypercare-plan-template/) | | | | |
+
+---
+
+## Section 4 — Microsoft Learn Self-Study Assignments
+
+Assign these before the live sessions so attendees arrive with baseline knowledge:
+
+| Role | Learning Path | Duration | Link |
+| --- | --- | --- | --- |
+| All roles | Introduction to Kubernetes on Azure | ~8 hours | [learn.microsoft.com](https://learn.microsoft.com/training/paths/intro-to-kubernetes-on-azure/) |
+| Platform Engineer | Manage and operate AKS | ~12 hours | [learn.microsoft.com](https://learn.microsoft.com/training/paths/manage-operate-azure-kubernetes-service/) |
+| Security Engineer | AKS security fundamentals | ~10 hours | [learn.microsoft.com](https://learn.microsoft.com/training/modules/aks-security/) |
+| DevOps Engineer | AZ-400: DevOps Engineer path | ~40 hours | [learn.microsoft.com](https://learn.microsoft.com/training/paths/az-400-implement-for-devops/) |
+| Site Reliability Engineer | Analyze monitoring data with KQL | ~6 hours | [learn.microsoft.com](https://learn.microsoft.com/training/paths/analyze-monitoring-data-with-kql/) |
+
+---
+
+## Section 5 — Certification Path
+
+| Engineer Name | Role | Target Certification | Study Resource | Target Date | Status |
+| --- | --- | --- | --- | --- | --- |
+| | Platform Engineer | CKA — Certified Kubernetes Administrator | [CNCF CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) | | |
+| | Security Engineer | CKS — Certified Kubernetes Security Specialist | [CNCF CKS](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/) | | |
+| | DevOps Engineer | AZ-400 — Designing and Implementing DevOps Solutions | [learn.microsoft.com](https://learn.microsoft.com/certifications/devops-engineer/) | | |
+| | Platform Engineer | AZ-104 — Microsoft Azure Administrator | [learn.microsoft.com](https://learn.microsoft.com/certifications/azure-administrator/) | | |
 
 ---
 
 ## Output
 
-A signed KT tracker (PDF or live document) — evidence for **A.3.2** (Plan for Skilling)
-and **B.5.2** (Post-deployment documentation).
+A signed Knowledge Transfer completion form (this document, with all sign-off cells completed) — evidence for **A.3.2** (Plan for Skilling) and **B.5.2** (Post-deployment documentation).
 
 ---
 
-## Reuse & contribute back
+## Reuse & Contribute Back
 
 After each engagement, harvest two things:
 
-1. Topics that needed an extra session (add to "Conceptual topics" defaults)
-2. Runbooks where reverse-shadow consistently failed first time (add explicit pitfalls
-   to the runbook)
+1. Topics that needed an extra session — add them to the Conceptual Training Modules list above
+2. Runbooks where reverse-shadow consistently failed on the first attempt — add explicit pitfall notes to the runbook itself

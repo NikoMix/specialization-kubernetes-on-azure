@@ -8,6 +8,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
+## Checklist at a Glance
+
+| What you need | Count | Key evidence |
+|---|---|---|
+| Unique customers | **3** (last 12 months) | High-Level Design + Low-Level Design per customer |
+| Design document | Required | Covers all 14 AKS design areas from the High-Level Design template |
+| Architecture diagram | Required | Physical and logical diagram |
+| Supporting documents | Required | At least 1 of: project plan, functional spec, automated tooling report |
+
+> Use the [High-Level Design template](../../engagement/deliverables/hld-template/) — it covers every design area and satisfies the design doc + architecture diagram requirements in one deliverable.
+
+---
+
 ## What the Auditor Checks
 
 The partner must provide **solution designs** showing a consistent approach that addresses the customer requirements from the assessment phase and is **specific to Kubernetes**. The design must cover three primary areas plus a deep set of **AKS landing-zone design areas**.
@@ -55,10 +68,10 @@ Evidence for **3 unique customers** (last 12 months). **2 artifacts per customer
 | 6 | **Physical and Logical Diagrams** | PDF, Visio | ⬜ |
 
 <Aside type="tip">
-  Use the **HLD template** in
+  Use the **High-Level Design template** in
   [engagement/deliverables/hld-template](../../engagement/deliverables/hld-template/) — it
   is pre-structured to cover every AKS landing-zone design area listed above, so a fully
-  populated HLD usually satisfies items 1 and 4 in a single document.
+  populated High-Level Design document usually satisfies items 1 and 4 in a single document.
 </Aside>
 
 ---
@@ -129,7 +142,7 @@ Document the customer requirement, the deviation, and the customer-signed accept
 
 | Gap | Remediation |
 |---|---|
-| HLD covers 5 of 14 AKS design areas | Use the [HLD template](../../engagement/deliverables/hld-template/) to fill the gaps |
+| High-Level Design covers 5 of 14 AKS design areas | Use the [High-Level Design template](../../engagement/deliverables/hld-template/) to fill the gaps |
 | No network design doc (just a diagram) | Add written rationale for CNI choice, ingress, egress, mesh |
 | No customer-justified deviation memo for skipped areas | Capture a 1-page signed memo per deviation |
 | Performance benchmarks missing | Even one synthetic load test + headroom estimate is better than nothing |

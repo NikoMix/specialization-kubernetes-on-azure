@@ -1,0 +1,314 @@
+---
+title: End-to-End Engagement Project Plan
+description: A consultant-facing project plan covering all phases from pre-sales qualification through hypercare for a Kubernetes on Azure Advanced Specialization-compliant deployment.
+sidebar:
+  label: Project Plan
+  order: 1
+---
+
+import { Aside, Steps, Card, CardGrid } from '@astrojs/starlight/components';
+
+This plan guides a consultant through a complete AKS engagement — from first customer contact to specialization evidence closure. Each phase maps to deliverables that satisfy Module A and Module B audit controls.
+
+<Aside type="tip">
+  **How to use this plan:** Read each phase heading to orient yourself. Every phase lists the deliverables, the tools to use, the people involved, and the audit control it satisfies. Adapt the week estimates to the customer's pace — regulatory industries typically run 20–30% longer.
+</Aside>
+
+---
+
+## Engagement at a Glance
+
+| Phase | Name | Duration | Key Output | Audit Controls |
+| --- | --- | --- | --- | --- |
+| 0 | Pre-Sales & Qualification | ~1 week | Signed Statement of Work | None (qualification) |
+| 1 | Kickoff | 1 week | Kickoff deck, RACI, comms plan | A.1.x framing |
+| 2 | Assessment & Discovery | 2 weeks | Architecture Decision Record, Well-Architected Report | A.2.x, B.3.2 |
+| 3 | Architecture & Design | 2 weeks | High-Level Design, Low-Level Design | A.3.x, B.3.1, B.3.2 |
+| 4 | Build & Test | 4–6 weeks | Deployed cluster, IaC repository, runbooks | B.3.3, B.3.4, B.3.5 |
+| 5 | Validation & Go-Live | 1 week | Sign-off document, load test report | B.3.x |
+| 6 | Hypercare | 4–12 weeks | Hypercare report, alert playbooks | A.4.x (if applicable) |
+| 7 | Closure & Documentation | 1 week | Final evidence package | All Module A & B |
+
+---
+
+## Phase 0 — Pre-Sales & Qualification (~1 week)
+
+**Goal:** Confirm that the customer is a viable Module B candidate before investing delivery resources.
+
+### Qualification Checklist
+
+- [ ] Customer runs or plans to run production workloads on AKS (not just ACA or other container platforms)
+- [ ] Customer is willing to share architecture diagrams, access logs, and Well-Architected Review output with the audit team
+- [ ] Engagement scope includes at least one of: cluster design, cluster migration, cluster modernisation, or operational uplift
+- [ ] Estimated live-customer date is at least 3 months before the audit window closes (Jan 1 – Jun 30, 2026)
+- [ ] Partner has not already used this customer for a different advanced specialization Module B control within the same audit period
+
+### Pre-Sales Deliverables
+
+| Deliverable | Owner | Tool |
+| --- | --- | --- |
+| Qualification Questionnaire completed | Pre-sales / Solution Architect | [Qualification Questionnaire](../qualification-questionnaire/) |
+| Offering One-Pager shared with customer | Account Executive | [Offering One-Pager](../offering-one-pager/) |
+| Statement of Work (internal template) | Commercial | Legal/commercial system |
+| Customer contact confirmed as primary PoC | Account Executive | CRM |
+
+<Aside type="note">
+  Complete the [Qualification Questionnaire](../qualification-questionnaire/) before committing to the engagement. It flags anti-patterns that make Module B evidence rejection likely.
+</Aside>
+
+---
+
+## Phase 1 — Kickoff (Week 1)
+
+**Goal:** Align stakeholders, establish governance, and create the shared engagement space.
+
+### Activities
+
+<Steps>
+1. **Run the Discovery Workshop** — Use the [Discovery Workshop guide](../discovery-workshop/) to facilitate a structured 3-hour session covering current state, target state, constraints, and success criteria.
+
+2. **Produce the RACI matrix** — Identify the customer roles: cluster operator, security team, app team, DevOps/platform engineering, and FinOps. Map each to engagement activities.
+
+3. **Set up shared workspace** — Create the customer-facing Teams channel, shared SharePoint site (or equivalent), and Git repository for IaC deliverables.
+
+4. **Establish a weekly rhythm** — Weekly status call (30 min), bi-weekly design review (1 hour), monthly steering review (30 min at C-level).
+
+5. **Agree on the evidence tracking register** — Share the [Evidence Tracker](../../evidence-tracker/) template with the customer PoC so they understand what they need to produce.
+</Steps>
+
+### Kickoff Deliverables
+
+| Deliverable | Owner | Audit Relevance |
+| --- | --- | --- |
+| Kickoff presentation (problem statement, scope, timeline) | Consultant | Context for B.3.1 |
+| Stakeholder RACI | Consultant | None (internal) |
+| Engagement calendar | Consultant | None (internal) |
+| Shared workspace links confirmed | Consultant + Customer | None (internal) |
+
+---
+
+## Phase 2 — Assessment & Discovery (Weeks 2–3)
+
+**Goal:** Produce the artefacts that prove the customer's current state and the technical gap from target state.
+
+### Activities
+
+<Steps>
+1. **Run the Well-Architected Review** — Use the [Azure Well-Architected Review](https://learn.microsoft.com/en-us/assessments/azure-architecture-review/) to assess the existing or planned environment against all five pillars. Export the PDF. This is **mandatory evidence** for control B.3.2.
+
+2. **Conduct the current-state architecture review** — Interview platform engineers and security leads. Document the existing networking topology, identity model, image supply chain, and monitoring setup.
+
+3. **Identify gaps** — Produce a prioritised gap list. Map each gap to the relevant Module A or Module B control. Gaps should be closed before the final design is submitted.
+
+4. **Run the Cloud Adoption Security Review** (if applicable) — Export the report. Relevant for A.2.1 and B.2.1.
+
+5. **Document Architecture Decisions** — For each significant decision (network model, identity model, GitOps tooling), create an Architecture Decision Record (ADR) with rationale and alternatives considered.
+</Steps>
+
+### Discovery Deliverables
+
+| Deliverable | Owner | Audit Control |
+| --- | --- | --- |
+| Well-Architected Review PDF (exported from assessment portal) | Consultant | B.3.2, A.2.2 |
+| Current-state architecture diagram | Consultant + Customer | B.3.1 |
+| Gap analysis document | Consultant | B.3.2, A.2.x |
+| Architecture Decision Records (ADRs) | Consultant | B.3.1 |
+| Security posture baseline notes | Consultant | A.2.1 |
+
+<Aside type="tip">
+  **Well-Architected Review export:** In the assessment portal, after completing all questions, use **"Download report"** → PDF. Save this PDF to the evidence register immediately. It is timestamped and immutable — the audit team verifies the export date aligns with the engagement timeline.
+</Aside>
+
+---
+
+## Phase 3 — Architecture & Design (Weeks 3–5)
+
+**Goal:** Produce the High-Level Design and Low-Level Design documents that define the target architecture.
+
+### Activities
+
+<Steps>
+1. **Produce the High-Level Design document** — Cover cluster topology, landing zone integration, networking, identity, and workload placement. Reference the [High-Level Design Template](../deliverables/hld-template/) and the [AKS Baseline Architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks).
+
+2. **Produce the Low-Level Design document** — Detail node pool sizing, network address plans, RBAC role assignments, Gatekeeper policy inventory, Flux repository structure, and monitoring alert thresholds. Reference the [Low-Level Design Template](../deliverables/lld-template/).
+
+3. **Run a design review session** — Present both documents to the customer's security and platform teams. Capture review comments and sign-off. The signed design is direct audit evidence.
+
+4. **Map design decisions to specialization controls** — Annotate the High-Level Design with which section satisfies which Module A or Module B control. This makes the auditor's job trivial and reduces gap findings.
+
+5. **Validate with reference architectures** — Compare the design against the [AKS Baseline](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks) or the [AKS Secure Baseline for Regulated Workloads](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-pci/aks-pci-intro) to ensure no mandatory controls are missed.
+</Steps>
+
+### Design Deliverables
+
+| Deliverable | Owner | Audit Control |
+| --- | --- | --- |
+| High-Level Design document (signed by customer) | Consultant | B.3.1, A.3.1 |
+| Low-Level Design document (signed by customer) | Consultant | B.3.1, A.3.x |
+| Architecture diagram (draw.io or Visio) | Consultant | B.3.1 |
+| Design review meeting notes and sign-off | Consultant + Customer | B.3.2 |
+| Network address plan | Consultant | A.3.1 |
+
+<Aside type="note">
+  The High-Level Design and Low-Level Design documents must be **signed by the customer** (digital signature or email confirmation is acceptable). Unsigned documents are rejected in the audit. Include the customer's name, title, and sign-off date on the title page.
+</Aside>
+
+---
+
+## Phase 4 — Build & Test (Weeks 5–10)
+
+**Goal:** Deploy the target architecture, validate all controls are in place, and produce the operational runbooks.
+
+### Week-by-Week Build Tracks
+
+| Week | Track | Key Activities |
+| --- | --- | --- |
+| 5–6 | Foundation | Deploy hub VNet, Azure Firewall, DNS, Private DNS zones; create AKS Landing Zone via IaC |
+| 6–7 | Cluster | Deploy private AKS cluster, enable Defender, Azure Policy, enable OIDC issuer and Workload Identity |
+| 7–8 | Identity & Supply Chain | Configure Entra ID groups for RBAC, set up ACR with geo-replication, sign images with Notation |
+| 8–9 | GitOps & Applications | Bootstrap Flux v2, deploy platform workloads (ingress, cert-manager, external-secrets), deploy sample app |
+| 9–10 | Observability & Alerting | Enable Container Insights, configure Managed Prometheus + Grafana, deploy alert rules, create dashboards |
+
+### Build Activities
+
+<Steps>
+1. **Provision foundation** — Hub network, Azure Firewall, Private DNS zones, Jump box or Azure Bastion for private cluster access.
+
+2. **Deploy AKS cluster via IaC** — Use the [AKS Landing Zone Accelerator](https://github.com/Azure/AKS-Landing-Zone-Accelerator) or [AKS Construction Helper](https://azure.github.io/AKS-Construction/) to generate the IaC. Store the IaC in a versioned Git repository.
+
+3. **Harden the cluster** — Enable Defender for Containers, apply Deployment Safeguards, configure Gatekeeper constraint templates for image registry enforcement, pod security standards, and resource limit enforcement.
+
+4. **Set up GitOps** — Bootstrap Flux v2 as an AKS extension. Configure the Git repository structure (clusters → apps → infrastructure). All configuration changes after this point flow through Git — no `kubectl apply` by hand.
+
+5. **Deploy platform services** — ingress-nginx (or Azure Application Gateway Ingress Controller), cert-manager, external-secrets-operator (sourcing from Key Vault), Keda (if event-driven scaling is needed).
+
+6. **Set up observability** — Enable Azure Managed Prometheus and Azure Managed Grafana. Import the community AKS Grafana dashboards. Configure Azure Monitor alert rules. Set up Diagnostic Settings to export control plane logs to Log Analytics.
+
+7. **Run chaos/fault injection tests** — Validate auto-scaling, zone failure simulation, and node pool drain scenarios. Document results.
+</Steps>
+
+### Build Deliverables
+
+| Deliverable | Owner | Audit Control |
+| --- | --- | --- |
+| IaC repository (Bicep/Terraform) with Git history | Consultant + Customer | B.3.3, A.3.x |
+| Deployed cluster screenshot / Azure Portal export | Consultant | B.3.3 |
+| Gatekeeper constraint inventory | Consultant | B.3.4 |
+| Flux v2 configuration repository | Consultant + Customer | B.3.5 |
+| Observability dashboard screenshots | Consultant | A.4.1 (if applicable) |
+| Chaos test results document | Consultant | B.3.3 |
+| Operational runbooks (cluster operations, incident response) | Consultant | B.3.4 |
+
+---
+
+## Phase 5 — Validation & Go-Live (Weeks 10–12)
+
+**Goal:** Confirm the deployment meets the agreed requirements and the customer signs off on production readiness.
+
+### Validation Checklist
+
+- [ ] All Module A checklist items are green (use the [Audit Process](../../audit-process/) page)
+- [ ] All Module B controls have evidence artefacts collected
+- [ ] Well-Architected Review re-run (optional — shows improvement delta from Phase 2)
+- [ ] Load test executed and results reviewed (Azure Load Testing or k6)
+- [ ] Penetration test scoped and scheduled (if contractually required)
+- [ ] Customer's platform engineering team has successfully operated the cluster independently for ≥ 2 weeks
+- [ ] All runbooks reviewed and signed off by the customer
+- [ ] Disaster recovery drill completed (if applicable)
+
+### Go-Live Deliverables
+
+| Deliverable | Owner | Audit Control |
+| --- | --- | --- |
+| Load test report | Consultant | B.3.3 |
+| Production readiness checklist (signed) | Consultant + Customer | B.3.x |
+| Handover meeting notes | Consultant | B.3.4 |
+| Updated evidence register | Consultant | All |
+
+---
+
+## Phase 6 — Hypercare (Weeks 12–24)
+
+**Goal:** Support the customer during initial production operation. Detect and resolve incidents quickly. Build customer operational confidence.
+
+<Aside type="note">
+  See the [Hypercare Plan Template](../deliverables/hypercare-plan-template/) for the full alert catalog, incident action guides, and escalation procedures.
+</Aside>
+
+### Hypercare Structure
+
+**30-Day Hypercare (Weeks 12–16):**
+- Daily stand-up (15 min) with customer platform team
+- Partner consultant on-call during business hours (defined SLA)
+- All Severity 1 incidents response within 1 hour
+- Weekly Hypercare report issued
+
+**60-Day Hypercare (Weeks 16–20):**
+- Move to bi-weekly stand-up
+- Customer team owns Severity 3–4 incidents independently
+- Monthly Hypercare report issued
+
+**90-Day Hypercare (Weeks 20–24):**
+- Move to monthly check-in only
+- Customer team owns all incidents
+- Partner consultant available for escalation within 24 hours
+- Final Hypercare exit report produced
+
+### Key Monitoring Focus Areas
+
+| Area | Alert | Action |
+| --- | --- | --- |
+| Node health | Node NotReady > 5 min | Cordon, drain, replace via IaC |
+| Pod scheduling | Pending pods > 15 min | Check node capacity, taint/toleration, PVC availability |
+| Image pull failures | Any failed pull in production namespace | Check ACR connectivity, Workload Identity binding, network policy |
+| Memory pressure | Container OOMKilled | Review resource limits, enable VPA recommendations |
+| Certificate expiry | cert-manager CertificateRequest failures | Check Key Vault access, cluster issuer config |
+| etcd health | etcd leader change > 3/hour | Escalate to Microsoft Support immediately |
+
+---
+
+## Phase 7 — Closure & Documentation (Week 25)
+
+**Goal:** Package all evidence, conduct the final knowledge transfer session, and close the engagement.
+
+### Closure Activities
+
+<Steps>
+1. **Compile the evidence register** — Collect all artefacts from Phases 1–6. Verify each Module A and Module B control has at least one artefact. Use the [Evidence Tracker](../../evidence-tracker/) as the master register.
+
+2. **Conduct final knowledge transfer** — Run the structured knowledge transfer sessions per the [Knowledge Transfer Plan](../deliverables/kt-plan-template/). Ensure the customer team can independently: upgrade the cluster, rotate certificates, add a node pool, deploy a new application via GitOps, and respond to common incidents.
+
+3. **Produce the closure report** — One-page summary of what was delivered, deviations from plan, open risks, and recommended next steps (e.g., cost optimisation, additional workloads).
+
+4. **Submit evidence to the partner portal** — Upload artefacts to the Microsoft Partner Center in the Specializations section. Ensure each Module B evidence entry is tagged with the correct customer name and engagement date range.
+
+5. **Schedule the post-engagement review** — Internal lesson-learned session to capture what to do differently next time.
+</Steps>
+
+### Closure Deliverables
+
+| Deliverable | Owner | Audit Control |
+| --- | --- | --- |
+| Completed Evidence Tracker | Consultant | All Module A & B |
+| Closure report | Consultant | None (internal) |
+| Knowledge transfer sign-off | Consultant + Customer | B.3.4 |
+| Partner portal evidence upload confirmation | Partner Manager | All |
+
+---
+
+## Consultant Efficiency Tips
+
+<CardGrid>
+  <Card title="Use IaC from Day 1" icon="rocket">
+    Never deploy the cluster manually. Every resource should be in Git before it is deployed. This gives you the IaC history evidence artefact for free.
+  </Card>
+  <Card title="Run the WAR Early" icon="approve-check-circle">
+    Run the [Well-Architected Review](https://learn.microsoft.com/en-us/assessments/azure-architecture-review/) during Phase 2 (Assessment), not after deployment. The gap findings shape the design — not the other way around.
+  </Card>
+  <Card title="Customer Signs as You Go" icon="document">
+    Get signatures on the High-Level Design and Low-Level Design during Phase 3. Do not wait until closure. Customers are harder to reach after go-live.
+  </Card>
+  <Card title="Tag Evidence as You Produce It" icon="approve-check">
+    Update the Evidence Tracker immediately when you produce an artefact. A document buried in a Teams channel with no entry in the tracker is invisible to the auditor.
+  </Card>
+</CardGrid>

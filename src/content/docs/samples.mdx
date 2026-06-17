@@ -1,0 +1,465 @@
+---
+title: Code Samples & Templates
+description: Production-ready Bicep, Terraform, Helm, GitOps manifests, and KQL/PromQL queries to accelerate AKS engagement delivery.
+sidebar:
+  order: 6
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Ready-to-use code samples, configuration templates, and query libraries for AKS engagements. Each sample is linked to its source — always review for currency before using in production.
+
+<Aside type="caution">
+  Treat all samples as a starting point. Validate against the customer's specific compliance requirements, networking topology, and threat model before deployment.
+</Aside>
+
+---
+
+## Bicep — Infrastructure as Code
+
+### AKS Landing Zone Accelerator (Bicep)
+
+The fastest path to a compliant, enterprise-ready AKS cluster. Use as the foundation for all Module A evidence artefacts.
+
+**Repository:** [Azure/AKS-Landing-Zone-Accelerator](https://github.com/Azure/AKS-Landing-Zone-Accelerator)
+
+Key modules included:
+
+| Module | Purpose | Path in Repo |
+| --- | --- | --- |
+| Hub network | Azure Firewall, VPN/ExpressRoute, DNS | `Scenarios/AKS-Secure-Baseline-PrivateCluster/Bicep/04-Network-Hub/` |
+| Spoke / AKS VNet | Private cluster VNet, subnets, NSGs | `Scenarios/AKS-Secure-Baseline-PrivateCluster/Bicep/05-Network-LZ/` |
+| AKS cluster | Private endpoint, RBAC, managed identity | `Scenarios/AKS-Secure-Baseline-PrivateCluster/Bicep/07-AKS-cluster/` |
+| Supporting services | Azure Container Registry, Key Vault, Log Analytics | `Scenarios/AKS-Secure-Baseline-PrivateCluster/Bicep/06-AKS-supporting/` |
+
+### AKS Construction Helper
+
+Generates opinionated Bicep templates via a web UI. Ideal when the Landing Zone Accelerator is too heavy and a quicker cluster is needed for a PoC or Module A demonstration.
+
+**Web UI:** [azure.github.io/AKS-Construction](https://azure.github.io/AKS-Construction/)
+
+**Repository:** [Azure/AKS-Construction](https://github.com/Azure/AKS-Construction)
+
+Recommended settings for specialisation compliance:
+
+```bash
+# Clone and use the helper CLI to generate compliant parameters
+npx @azure/aks-construction@latest \
+  --cluster-name myakscluster \
+  --location eastus \
+  --private-cluster true \
+  --enable-defender true \
+  --enable-azure-policy true \
+  --enable-workload-identity true \
+  --enable-oidc-issuer true \
+  --network-policy azure
+```
+
+### Azure Verified Module (AVM) for AKS — Bicep
+
+Production-grade, Microsoft-owned Bicep module published to the Bicep Registry:
+
+```bicep
+// main.bicep
+module aks 'br/public:avm/res/container-service/managed-cluster:0.9.0' = {
+  name: 'aksDeployment'
+  params: {
+    name: 'aks-prod-01'
+    location: location
+    kubernetesVersion: '1.31'
+    agentPools: [
+      {
+        name: 'systempool'
+        count: 3
+        vmSize: 'Standard_D4ds_v5'
+        osType: 'Linux'
+        mode: 'System'
+        availabilityZones: ['1', '2', '3']
+        enableAutoScaling: true
+        minCount: 3
+        maxCount: 9
+      }
+    ]
+    enableRBAC: true
+    aadProfileManaged: true
+    enablePrivateCluster: true
+    enableAzureDefender: true
+    enableAzurePolicy: true
+    networkPlugin: 'azure'
+    networkPluginMode: 'overlay'
+    networkPolicy: 'cilium'
+  }
+}
+```
+
+**Source:** [bicep-registry-modules/avm/res/container-service/managed-cluster](https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/container-service/managed-cluster)
+
+---
+
+## Terraform — Infrastructure as Code
+
+### Azure Verified Module (AVM) for AKS — Terraform
+
+```hcl
+# main.tf
+module "aks" {
+  source  = "Azure/avm-res-containerservice-managedcluster/azurerm"
+  version = "~> 0.3"
+
+  name                = "aks-prod-01"
+  location            = "eastus"
+  resource_group_name = azurerm_resource_group.this.name
+
+  kubernetes_version = "1.31"
+
+  default_node_pool = {
+    name                = "systempool"
+    node_count          = 3
+    vm_size             = "Standard_D4ds_v5"
+    zones               = [1, 2, 3]
+    enable_auto_scaling = true
+    min_count           = 3
+    max_count           = 9
+  }
+
+  identity = {
+    type = "SystemAssigned"
+  }
+
+  private_cluster_enabled    = true
+  azure_policy_enabled       = true
+  microsoft_defender_enabled = true
+
+  network_profile = {
+    network_plugin      = "azure"
+    network_plugin_mode = "overlay"
+    network_policy      = "cilium"
+    outbound_type       = "userDefinedRouting"
+  }
+
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
+}
+```
+
+**Source:** [Azure/terraform-azurerm-avm-res-containerservice-managedcluster](https://github.com/Azure/terraform-azurerm-avm-res-containerservice-managedcluster)
+
+---
+
+## GitOps — Flux v2 Manifests
+
+### Bootstrap Flux v2 on AKS (Azure CLI)
+
+```bash
+# Prerequisites: az, kubectl, flux CLIs installed
+az k8s-extension create \
+  --name flux \
+  --extension-type microsoft.flux \
+  --scope cluster \
+  --cluster-name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --cluster-type managedClusters \
+  --config useKubeletIdentity=true
+
+# Verify Flux is running
+flux check
+```
+
+### Multi-Tenant Kustomization Structure
+
+Based on the [Azure/gitops-flux2-kustomize-helm-mt](https://github.com/Azure/gitops-flux2-kustomize-helm-mt) reference:
+
+```yaml
+# clusters/production/flux-system/gotk-sync.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/production
+  prune: true
+  wait: true
+  timeout: 5m
+```
+
+### Helm Release via Flux
+
+```yaml
+# apps/production/ingress-nginx.yaml
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ingress-nginx
+  namespace: ingress-nginx
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: ingress-nginx
+      version: ">=4.0.0 <5.0.0"
+      sourceRef:
+        kind: HelmRepository
+        name: ingress-nginx
+        namespace: flux-system
+  values:
+    controller:
+      replicaCount: 2
+      service:
+        annotations:
+          service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+```
+
+---
+
+## Security — Policy & Access Control
+
+### Azure Policy: AKS Deployment Safeguards
+
+```bash
+# Apply the Kubernetes cluster pod security best practices initiative
+az aks update \
+  --name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --safeguards-level Warning \
+  --safeguards-excluded-ns "kube-system,flux-system"
+```
+
+### Workload Identity — Service Account Binding
+
+```yaml
+# serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: workload-sa
+  namespace: my-app
+  annotations:
+    azure.workload.identity/client-id: "<USER_ASSIGNED_MANAGED_IDENTITY_CLIENT_ID>"
+---
+# deployment.yaml (relevant section)
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: workload-sa
+```
+
+```bash
+# Create the federated identity credential
+az identity federated-credential create \
+  --name workload-federated-cred \
+  --identity-name $IDENTITY_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --issuer "$(az aks show --name $AKS_CLUSTER_NAME --resource-group $RESOURCE_GROUP --query oidcIssuerProfile.issuerUrl -o tsv)" \
+  --subject "system:serviceaccount:my-app:workload-sa" \
+  --audience "api://AzureADTokenExchange"
+```
+
+### Gatekeeper — Container Image Registry Allowlist
+
+```yaml
+# constraint-template.yaml — allow images only from approved registries
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAllowedRepos
+metadata:
+  name: allowed-repos
+spec:
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    excludedNamespaces: ["kube-system", "flux-system"]
+  parameters:
+    repos:
+      - "myacr.azurecr.io/"
+```
+
+---
+
+## Observability — Monitoring Queries
+
+### Azure Monitor — Container Insights KQL
+
+**Pod restart storms (last 24 hours):**
+
+```kql
+KubePodInventory
+| where TimeGenerated > ago(24h)
+| where RestartCount > 5
+| summarize MaxRestarts = max(RestartCount) by Computer, Name, Namespace
+| order by MaxRestarts desc
+| take 20
+```
+
+**Node CPU saturation alert query:**
+
+```kql
+Perf
+| where ObjectName == "K8SNode" and CounterName == "cpuUsageNanoCores"
+| summarize AvgCPU = avg(CounterValue) / 1e9 by Computer, bin(TimeGenerated, 5m)
+| where AvgCPU > 0.85
+```
+
+**OOMKilled containers (last 1 hour):**
+
+```kql
+KubePodInventory
+| where TimeGenerated > ago(1h)
+| where ContainerStatusReason == "OOMKilled"
+| project TimeGenerated, Name, Namespace, ContainerName, Computer
+| order by TimeGenerated desc
+```
+
+**Failed image pulls:**
+
+```kql
+KubeEvents
+| where TimeGenerated > ago(1h)
+| where Reason == "Failed"
+| where Message has "Failed to pull image"
+| project TimeGenerated, Namespace, Name, Message
+| order by TimeGenerated desc
+```
+
+### Azure Managed Prometheus — PromQL Queries
+
+**Node memory pressure:**
+
+```promql
+(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.10
+```
+
+**API server error rate:**
+
+```promql
+rate(apiserver_request_total{code=~"5.."}[5m]) /
+rate(apiserver_request_total[5m]) > 0.01
+```
+
+**Pod scheduling failures:**
+
+```promql
+increase(kube_pod_status_unschedulable[15m]) > 0
+```
+
+**Pending pods by namespace:**
+
+```promql
+kube_pod_status_phase{phase="Pending"} > 0
+```
+
+### Container Insights Recommended Alert Rules
+
+Import these alert rules via the Azure Portal → Monitor → Alerts → Manage alert rules, or via the [AzureMonitorCommunity](https://github.com/microsoft/AzureMonitorCommunity) repository:
+
+| Alert Name | Signal | Threshold | Severity |
+| --- | --- | --- | --- |
+| OOMKilled container | ContainerInventory (KQL) | Any OOMKilled in 5 min | Sev 2 |
+| Node CPU > 85% (5 min avg) | Prometheus | cpuUsageNanoCores > 85% | Sev 2 |
+| Node memory < 10% free | Prometheus | MemAvailable/Total < 0.10 | Sev 2 |
+| Pending pods > 0 (15 min) | Prometheus | kube_pod_status_phase{Pending} | Sev 3 |
+| API server 5xx rate > 1% | Prometheus | apiserver_request_total | Sev 1 |
+| Image pull failures | KubeEvents (KQL) | Any Failed image pull | Sev 3 |
+| Node NotReady | Prometheus | kube_node_status_condition | Sev 1 |
+| etcd leader changes > 3/hr | Prometheus | etcd_server_leader_changes | Sev 1 |
+
+---
+
+## CI/CD — Pipeline Templates
+
+### GitHub Actions — Build and Push to Azure Container Registry
+
+```yaml
+# .github/workflows/build-push-aks.yml
+name: Build and deploy to AKS
+
+on:
+  push:
+    branches: [main]
+
+env:
+  REGISTRY: ${{ secrets.ACR_LOGIN_SERVER }}
+  IMAGE_NAME: my-app
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push image
+        uses: azure/docker-login@v1
+        with:
+          login-server: ${{ env.REGISTRY }}
+
+      - run: |
+          docker build -t $REGISTRY/$IMAGE_NAME:${{ github.sha }} .
+          docker push $REGISTRY/$IMAGE_NAME:${{ github.sha }}
+
+      - name: Deploy to AKS
+        uses: azure/k8s-deploy@v5
+        with:
+          resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
+          name: ${{ secrets.AKS_CLUSTER_NAME }}
+          manifests: |
+            manifests/deployment.yaml
+            manifests/service.yaml
+          images: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+```
+
+---
+
+## Useful CLI Reference
+
+```bash
+# Upgrade cluster to latest patch (zero-downtime)
+az aks upgrade \
+  --name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --kubernetes-version 1.31.2 \
+  --node-image-only false
+
+# Force node image upgrade across all node pools
+az aks nodepool upgrade \
+  --name systempool \
+  --cluster-name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --node-image-only
+
+# Enable Defender for Containers on a cluster
+az aks update \
+  --name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --enable-defender
+
+# Rotate cluster certificates (no downtime in recent API versions)
+az aks rotate-certs \
+  --name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --no-wait
+
+# Generate kubectl credentials (no local admin)
+az aks get-credentials \
+  --name $AKS_CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --overwrite-existing
+```
