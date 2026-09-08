@@ -1,0 +1,52 @@
+name: Check External Links
+
+# Microsoft Learn reorganises aggressively. In a single audit cycle, four of the
+# six reference-architecture URLs this repository shipped had moved, 404'd or
+# been deleted — and the site still built green, because a stale guidance link
+# is invisible to the site generator.
+#
+# This runs on a schedule rather than in the deploy workflow: it depends on the
+# public internet and on third-party uptime, so it must never be able to block a
+# content change from shipping.
+#
+# It catches three distinct failure modes:
+#   404          the page is gone
+#   soft-404     HTTP 200 that lands on a /notfound page (partner.microsoft.com
+#                does this — status code alone cannot be trusted there)
+#   redirect     the page moved; today's redirect is next quarter's 404
+
+on:
+  schedule:
+    # 07:00 UTC on the 1st of each month.
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "content/**"
+      - ".github/scripts/check-external-links.mjs"
+      - ".github/workflows/link-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Resolve every external link in content/
+        run: node .github/scripts/check-external-links.mjs
+
+      - name: Explain a failure
+        if: failure()
+        run: |
+          echo "::warning::External links are stale. Before the next audit, fix every"
+          echo "::warning::BROKEN and MOVED entry above — an auditor following a dead"
+          echo "::warning::guidance link is a credibility problem, not a cosmetic one."

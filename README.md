@@ -95,6 +95,16 @@ node .github/scripts/check-tables.mjs   # every Markdown table rendered as <tabl
 node .github/scripts/check-links.mjs    # every internal link carries the Pages sub-path
 ```
 
+And before an audit, resolve every outbound link:
+
+```bash
+node .github/scripts/check-external-links.mjs
+```
+
+It catches 404s, **soft 404s** (HTTP 200 that lands on a `/notfound` page) and
+silent redirects. It runs monthly via `link-check.yml` rather than in the deploy
+workflow, so third-party downtime can never block a content change.
+
 ### The theme
 
 The site uses [`NikoMix/ms-hugo-theme`](https://github.com/NikoMix/ms-hugo-theme)
@@ -123,9 +133,11 @@ git add go.mod go.sum && git commit
 │   ├── scripts/
 │   │   ├── create-issues.sh               # Issue creation (one per requirement)
 │   │   ├── check-tables.mjs               # Guard: Markdown tables → <table>
-│   │   └── check-links.mjs                # Guard: internal links keep the base path
+│   │   ├── check-links.mjs                # Guard: internal links keep the base path
+│   │   └── check-external-links.mjs       # Guard: outbound links still resolve
 │   └── workflows/
 │       ├── deploy.yml                     # Hugo build, guards, deploy to Pages
+│       ├── link-check.yml                 # Monthly external link resolution
 │       └── create-issues.yml              # Annual issue creation
 ├── config/_default/                       # hugo / module / markup / menus / params
 ├── assets/                                # brand mark, SCSS overrides

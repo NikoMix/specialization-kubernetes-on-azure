@@ -75,7 +75,7 @@ The pipeline must demonstrate **automated** (not manual) checks. Typical AKS exa
 
 ### Azure Advisor Reliability Review
 
-Export from [Azure Advisor](https://portal.azure.com/#blade/Microsoft_Azure_Expert/AdvisorMenuBlade/overview) → Reliability tab. V2.5.1 explicitly references **Azure Advisor Reliability Reviews** (the previous "Resiliency Reviews" naming has been retired).
+Export from [Azure Advisor](https://portal.azure.com/#view/Microsoft_Azure_Expert/AdvisorMenuBlade/~/overview) → Reliability tab. V2.5.1 explicitly references **Azure Advisor Reliability Reviews** (the previous "Resiliency Reviews" naming has been retired).
 
 ---
 

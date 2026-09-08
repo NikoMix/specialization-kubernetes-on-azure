@@ -46,7 +46,7 @@ backlog.
 
 ## CAF Containers scenario inputs
 
-The [Cloud Adoption Framework — Containers scenario](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/) provides:
+The [Cloud Adoption Framework — application platform scenarios](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/app-platform/) provides:
 
 - **AKS landing-zone accelerator** — accepted toolset for A.3.1
 - **Decision tree** for AKS vs ACA vs ARO
@@ -59,7 +59,7 @@ Pull these into the [reference-architectures](/docs/engagement/reference-archite
 
 ## AKS landing-zone assessment
 
-Although not a standalone Microsoft assessment portal, the **AKS landing-zone assessment** is a checklist-driven review of the cluster's alignment to the [AKS landing-zone accelerator](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/landing-zone-accelerator). Validate at minimum:
+Although not a standalone Microsoft assessment portal, the **AKS landing-zone assessment** is a checklist-driven review of the cluster's alignment to [AKS — plan your design and operations](https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-start-here) and the [AKS landing-zone accelerator](https://github.com/Azure/AKS-Landing-Zone-Accelerator). Validate at minimum:
 
 - Identity — Entra ID integration, Workload Identity, Entra group → namespace RBAC
 - Networking — private cluster, ingress, egress through Firewall, Private DNS

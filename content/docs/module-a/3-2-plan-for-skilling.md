@@ -58,7 +58,7 @@ Per customer, capture:
 - [Microsoft Applied Skills: Deploy containers by using AKS](https://learn.microsoft.com/credentials/applied-skills/) — hands-on assessment
 - **CKA / CKAD** (Linux Foundation) — for the platform team
 - **AZ-104** / **AZ-400** — for the operational Azure staff
-- [AKS Workshop](https://learn.microsoft.com/training/paths/aks-workshop/) — guided lab
+- [AKS Workshop](https://learn.microsoft.com/en-us/training/paths/deploy-manage-containers-azure-kubernetes-service/) — guided lab
 
 ---
 

@@ -57,7 +57,7 @@ Evidence for **2 unique customers**.
 Provide the partner-owned (or customer-owned) repository containing the deployment templates. For AKS-focused engagements, consider:
 
 - [AKS Construction Helper](https://azure.github.io/AKS-Construction/)
-- [AKS landing-zone accelerator (Bicep / Terraform / Portal)](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/landing-zone-accelerator)
+- [AKS landing-zone accelerator (Bicep / Terraform / Portal)](https://github.com/Azure/AKS-Landing-Zone-Accelerator)
 - Azure Verified Modules (AVM) for AKS
 
 ### ALZ design document

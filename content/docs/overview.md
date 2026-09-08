@@ -77,8 +77,8 @@ The **Engagement Playbook** adds the parts the audit doesn't enforce but custome
 ## Related resources
 
 - [Microsoft Partner Center – Specializations](https://partner.microsoft.com/en-us/partnership/specialization)
-- [Solutions Partner for Digital & App Innovation (Azure)](https://partner.microsoft.com/en-us/partnership/solutions-partner/digital-and-app-innovation-azure)
-- [Solutions Partner for Data & AI (Azure)](https://partner.microsoft.com/en-us/partnership/solutions-partner/data-and-ai-azure)
+- [Solutions Partner designations (Digital & App Innovation, Data & AI)](https://partner.microsoft.com/en-us/partnership/solutions-partner)
+- [Solutions Partner designation qualification criteria](https://learn.microsoft.com/en-us/partner-center/insights/solution-partner-designation-qualification-criteria)
 - [AKS baseline reference architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks)
-- [AKS landing-zone accelerator](https://learn.microsoft.com/azure/cloud-adoption-framework/scenarios/aks/landing-zone-accelerator)
+- [AKS landing-zone accelerator](https://github.com/Azure/AKS-Landing-Zone-Accelerator)
 

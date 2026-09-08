@@ -38,7 +38,7 @@ Evidence for **2 unique customers** with projects completed in the last **12 mon
 {{% alert type="tip" %}}
   The FinOps Review is the gating evidence — without it, A.1.1 cannot pass. If you have
   never run one, plan **~2 weeks** of customer-facing effort per customer. Use the
-  [FinOps Review best practices in Build](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/finops/).
+  [FinOps Review best practices in Build](https://learn.microsoft.com/en-us/cloud-computing/finops/).
 {{% /alert %}}
 
 ---

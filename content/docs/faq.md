@@ -125,6 +125,6 @@ Yes — keep it for the full **2-year** specialization validity, and ideally unt
 {{% alert type="note" %}}
   Benefits and programmes change periodically. Confirm current benefits, audit fees, and
   payment terms with your PDM or on the
-  [Microsoft Partner Network benefits page](https://partner.microsoft.com/en-us/partnership/partner-network/benefits).
+  [Microsoft AI Cloud Partner Program](https://partner.microsoft.com/en-us/partnership).
 {{% /alert %}}
 

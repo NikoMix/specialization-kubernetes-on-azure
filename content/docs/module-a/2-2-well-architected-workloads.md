@@ -46,8 +46,8 @@ Evidence for **2 unique customers** with projects completed in the last **12 mon
 For AKS / container workloads, common starting points include:
 
 - [AKS baseline reference architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks)
-- [AKS baseline for regulated workloads (PCI-DSS 3.2.1)](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-pci/aks-pci-intro)
-- [AKS multi-region for mission-critical workloads](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks-mission-critical/mission-critical-intro)
+- [AKS regulated cluster for PCI DSS 4.0.1](https://learn.microsoft.com/en-us/azure/aks/pci-intro)
+- [Mission-critical workloads architecture pattern](https://learn.microsoft.com/en-us/azure/well-architected/mission-critical/mission-critical-architecture-pattern)
 - [Azure Container Apps reference architecture](https://learn.microsoft.com/azure/architecture/example-scenario/serverless/microservices-with-container-apps)
 
 Include the customer-specific diagram showing how the reference was adapted.

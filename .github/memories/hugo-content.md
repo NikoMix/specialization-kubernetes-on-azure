@@ -195,6 +195,13 @@ node .github/scripts/check-tables.mjs
 node .github/scripts/check-links.mjs
 ```
 
+`node .github/scripts/check-external-links.mjs` resolves every external link in
+`content/` and flags 404s, **soft 404s** (HTTP 200 that lands on `/notfound` —
+`partner.microsoft.com` does this) and silent redirects. It runs on a schedule
+rather than in the deploy workflow because it depends on third-party uptime.
+Run it before an audit: Microsoft Learn moved four of this repository's six
+reference-architecture URLs within one audit cycle.
+
 ## Theme packaging caveat
 
 `assets/scss/vendor/_chroma.scss` is committed to this repository as a shim.

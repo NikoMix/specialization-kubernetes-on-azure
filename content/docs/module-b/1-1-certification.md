@@ -75,8 +75,8 @@ The partner's delivery resources must have **deep knowledge of Kubernetes**. The
 |---|---|---|
 | CKA | [CNCF training](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) + KodeKloud / killer.sh | 40–80 hours |
 | CKAD | [CNCF training](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/) + KodeKloud / killer.sh | 30–60 hours |
-| RH OpenShift Admin (EX280) | [Red Hat training](https://www.redhat.com/en/services/certification/rhce-openshift-administrator) | 60–80 hours |
-| RH OpenShift Developer (EX288) | [Red Hat training](https://www.redhat.com/en/services/certification/red-hat-certified-developer-containers-and-kubernetes) | 40–60 hours |
+| RH OpenShift Admin (EX280) | [Red Hat training](https://www.redhat.com/en/services/training/red-hat-certified-openshift-administrator-exam) | 60–80 hours |
+| RH OpenShift Developer (EX288) | [Red Hat training](https://www.redhat.com/en/services/training/ex288-red-hat-certified-openshift-application-developer-exam) | 40–60 hours |
 
 ---
 
