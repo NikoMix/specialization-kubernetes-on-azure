@@ -10,8 +10,9 @@
 #   hugo mod get -u github.com/NikoMix/ms-hugo-theme
 #
 # The version is pinned by go.mod / go.sum in the repository root; the deploy
-# workflow runs `hugo mod download` so CI builds the pinned release rather than
-# whatever HEAD of the theme happens to be.
+# workflow runs `hugo mod verify`, which fetches the module and checks its hash
+# against go.sum, so CI builds the pinned release rather than whatever HEAD of
+# the theme happens to be.
 #
 # See https://gohugo.io/hugo-modules/
 # -----------------------------------------------------------------------------

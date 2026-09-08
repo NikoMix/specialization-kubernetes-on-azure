@@ -183,7 +183,7 @@ source of truth in two forms.
 ## Local build
 
 ```sh
-hugo mod download     # fetch the remote theme module
+hugo mod verify       # fetch the remote theme module and check it against go.sum
 hugo server           # http://localhost:1313/
 ```
 

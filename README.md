@@ -83,7 +83,7 @@ Requires **Hugo extended v0.165.0+** and the **Go toolchain** (Hugo Modules are
 Go modules). No Node dependencies, no `node_modules`.
 
 ```bash
-hugo mod download     # fetch the remote theme module
+hugo mod verify       # fetch the remote theme module and check it against go.sum
 hugo server           # http://localhost:1313/
 ```
 

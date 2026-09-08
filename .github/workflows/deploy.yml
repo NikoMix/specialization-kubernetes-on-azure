@@ -72,8 +72,11 @@ jobs:
           key: hugo-mod-${{ runner.os }}-${{ hashFiles('go.sum') }}
           restore-keys: hugo-mod-${{ runner.os }}-
 
-      - name: Download the remote theme module
-        run: hugo mod download --verbose
+      - name: Download and verify the remote theme module
+        # `hugo mod verify` fetches the modules and checks their hashes against
+        # go.sum, so a tampered or unexpected theme build fails here rather than
+        # being published. (There is no `hugo mod download` subcommand.)
+        run: hugo mod verify
 
       - name: Configure Pages
         id: pages
