@@ -33,4 +33,4 @@ body:
     id: links
     attributes:
       label: Related control / template page(s) to update
-      description: e.g. module-b/3-1-solution-design.mdx
+      description: e.g. module-b/3-1-solution-design.md

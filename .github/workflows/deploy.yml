@@ -1,7 +1,21 @@
 name: Build and Deploy to GitHub Pages
 
+# Builds the Hugo site and publishes it to GitHub Pages.
+#
+# The theme is NOT vendored in this repository. It is pulled at build time as a
+# remote Hugo Module from github.com/NikoMix/ms-hugo-theme, pinned by go.mod /
+# go.sum. To move to a newer theme release, run locally:
+#
+#   hugo mod get -u github.com/NikoMix/ms-hugo-theme
+#   git add go.mod go.sum && git commit
+#
+# Pull requests run the same build and the same content guards, but do not
+# deploy — so a table or link regression is caught before it reaches main.
+
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -12,38 +26,89 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  # Must satisfy the theme's minimum (0.146.0) AND provide site.Language.Locale,
+  # which the theme's baseof.html uses and which older releases do not expose.
+  HUGO_VERSION: 0.165.0
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
-      - name: Checkout
+      - name: Check out
         uses: actions/checkout@v4
+        with:
+          # enableGitInfo needs history to resolve .Lastmod per page.
+          fetch-depth: 0
+
+      # Hugo Modules are Go modules, so the Go toolchain must be present to
+      # resolve github.com/NikoMix/ms-hugo-theme.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install Hugo (extended)
+        run: |
+          curl -sSL -o hugo.deb \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i hugo.deb
+          hugo version
 
-      - name: Build site
-        run: npm run build
+      - name: Cache Hugo modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/hugo_cache
+            ~/go/pkg/mod
+          key: hugo-mod-${{ runner.os }}-${{ hashFiles('go.sum') }}
+          restore-keys: hugo-mod-${{ runner.os }}-
+
+      - name: Download the remote theme module
+        run: hugo mod download --verbose
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        env:
+          HUGO_ENVIRONMENT: production
+        run: |
+          hugo \
+            --gc \
+            --minify \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      # ---------------------------------------------------------------------
+      # Content guards. These are the reason a table or a sub-path link cannot
+      # silently break again: Hugo exits 0 in both of those failure modes, so
+      # a green build is not by itself evidence that the pages are correct.
+      # ---------------------------------------------------------------------
+      - name: Assert every Markdown table rendered as an HTML table
+        run: node .github/scripts/check-tables.mjs
+
+      - name: Assert every internal link carries the Pages sub-path
+        run: node .github/scripts/check-links.mjs
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: public
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,0 +1,72 @@
+# -----------------------------------------------------------------------------
+# Kubernetes on Microsoft Azure — Advanced Specialization
+#
+# Hugo site configuration. Split across `config/_default/` the way Hugo
+# recommends for anything beyond a trivial site.
+# See https://gohugo.io/configuration/
+#
+# `baseURL` is overridden at build time by .github/workflows/deploy.yml, which
+# passes the URL that actions/configure-pages resolves for the repository. The
+# value below is only used for local development and as a fallback.
+# -----------------------------------------------------------------------------
+
+baseURL = "https://nikomix.github.io/specialization-kubernetes-on-azure/"
+title = "Kubernetes on Microsoft Azure – Advanced Specialization"
+
+locale = "en-gb"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+
+enableRobotsTXT = true
+
+# Use the file's git commit time for `.Lastmod`. The deploy workflow checks out
+# with fetch-depth 0 so the history needed for this is present.
+enableGitInfo = true
+
+# A broken `ref`/`relref` is a build failure, not a shipped 404.
+refLinksErrorLevel = "ERROR"
+
+[pagination]
+  pagerSize = 30
+  path = "page"
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html"]
+  taxonomy = ["html"]
+  term = ["html"]
+
+[services]
+  [services.rss]
+    limit = 30
+
+[taxonomies]
+  module = "modules"
+  tag = "tags"
+
+[caches]
+  [caches.images]
+    maxAge = "720h"
+
+[minify]
+  disableXML = true
+  [minify.tdewolff.html]
+    keepWhitespace = false
+
+[sitemap]
+  changefreq = "weekly"
+  filename = "sitemap.xml"
+  priority = 0.5
+
+[related]
+  includeNewer = true
+  threshold = 60
+  toLower = true
+
+  [[related.indices]]
+    name = "modules"
+    weight = 100
+
+  [[related.indices]]
+    name = "tags"
+    weight = 80

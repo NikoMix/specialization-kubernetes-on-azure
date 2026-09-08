@@ -1,0 +1,82 @@
+# -----------------------------------------------------------------------------
+# Site parameters.
+#
+# Every value here overrides the matching theme default in
+# github.com/NikoMix/ms-hugo-theme. Anything omitted falls back to that default.
+# -----------------------------------------------------------------------------
+
+brand = "Kubernetes on Azure"
+product = "Advanced Specialization"
+showBrandLogo = true
+description = "Partner enablement guide and engagement playbook for the Kubernetes on Microsoft Azure Advanced Specialization (V2.5.1) audit."
+keywords = ["aks", "kubernetes", "azure", "advanced specialization", "partner", "audit"]
+tagline = "From kickoff to passed audit to a productised AKS offering"
+colorScheme = "auto"
+showThemeToggle = true
+dateFormat = ":date_long"
+author = "Engagement team"
+
+[header]
+  sticky = true
+  showSearch = true
+  # Single language site.
+  showLanguageSwitcher = false
+  ctaLabel = "Open the task board"
+  ctaUrl = "https://github.com/NikoMix/specialization-kubernetes-on-azure/issues"
+
+[breadcrumbs]
+  enable = true
+  showCurrent = true
+
+[page]
+  # Control pages are reference material, not dated posts — a byline of
+  # "3 January, 5 min read" adds noise and implies staleness.
+  showDate = false
+  showLastmod = true
+  showReadingTime = false
+  showAuthor = false
+  showTaxonomies = true
+  showPrevNext = true
+  showToc = true
+  tocStartLevel = 2
+  tocEndLevel = 3
+  showShare = false
+  showFeedback = true
+  showEditLink = true
+  editUrl = "https://github.com/NikoMix/specialization-kubernetes-on-azure/edit/main/content"
+  relatedCount = 3
+
+[list]
+  showSummary = true
+  showThumbnail = false
+
+[search]
+  enable = true
+  maxResults = 12
+
+[footer]
+  showPoweredBy = false
+  showThemeToggle = true
+  copyright = "Content is provided for Microsoft partner enablement purposes. Refer to your Microsoft Partner Agreement for usage terms. Not affiliated with, endorsed by, or sponsored by Microsoft Corporation."
+
+[seo]
+  openGraph = true
+  twitterCards = true
+  schema = true
+
+[build]
+  # auto | dartsass | libsass. "auto" prefers Dart Sass and falls back to the
+  # LibSass transpiler bundled with the Hugo extended edition.
+  transpiler = "auto"
+  sourceMap = true
+
+[banner]
+  enable = true
+  text = "Audit checklist V2.5.1 is active 1 January – 30 June 2026."
+  linkLabel = "Read the audit process"
+  # No leading slash: this value is passed through `relURL`, which leaves an
+  # already-absolute path alone and so would drop the GitHub Pages sub-path.
+  linkUrl = "docs/audit-process/"
+  icon = "calendar"
+  dismissible = true
+  key = "v2-5-1-window"

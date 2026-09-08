@@ -1,0 +1,72 @@
+# -----------------------------------------------------------------------------
+# Markup.
+#
+# TABLES ARE LOAD-BEARING FOR THIS SITE. Almost every control page carries an
+# evidence checklist, an evidence-status grid and a common-gaps table, so the
+# GFM table extension must stay enabled and the theme's table render hook
+# (layouts/_markup/render-table.html in the theme module) must stay reachable.
+#
+# The three settings that matter for tables:
+#
+#   extensions.table       = true   parse GFM pipe tables at all
+#   parser.attribute.block = true   allow {.class} attribute blocks on tables
+#   renderer.unsafe        = true   let inline HTML inside a cell survive
+#
+# `.github/scripts/check-tables.sh` asserts on every build that the number of
+# <table> elements rendered into public/ matches the number of Markdown tables
+# in content/, so a regression here fails CI instead of shipping.
+#
+# See https://gohugo.io/configuration/markup/
+# -----------------------------------------------------------------------------
+
+[goldmark]
+  [goldmark.parser]
+    wrapStandAloneImageWithinParagraph = false
+    # Keep autoHeadingIDType at github so in-page anchors match the headings
+    # the table of contents generates.
+    autoHeadingID = true
+    autoHeadingIDType = "github"
+
+    [goldmark.parser.attribute]
+      block = true
+      title = true
+
+  [goldmark.renderer]
+    # Required: evidence tables contain inline HTML entities (&lt;, &amp;) and
+    # the theme escapes everything it renders itself.
+    unsafe = true
+    hardWraps = false
+
+  [goldmark.extensions]
+    strikethrough = true
+    linkify = true
+    # GFM pipe tables. Without this every evidence checklist degrades to a wall
+    # of pipe characters — which is exactly the failure being fixed here.
+    table = true
+    taskList = true
+    # Off deliberately: the typographer rewrites "--" to an en dash and straight
+    # quotes to curly ones, which corrupts CLI flags and YAML shown in table
+    # cells (e.g. `--resource-group`, `"Standard_D4s_v5"`).
+    typographer = false
+
+    [goldmark.extensions.extras]
+      [goldmark.extensions.extras.subscript]
+        enable = true
+      [goldmark.extensions.extras.superscript]
+        enable = true
+
+[highlight]
+  # Required by the theme's token-driven Chroma stylesheet: it maps Chroma's
+  # token classes onto its own --colorCode* custom properties so syntax colours
+  # follow the light and dark themes.
+  noClasses = false
+  lineNumbersInTable = true
+  lineNos = false
+  tabWidth = 2
+  guessSyntax = true
+  codeFences = true
+
+[tableOfContents]
+  startLevel = 2
+  endLevel = 3
+  ordered = false

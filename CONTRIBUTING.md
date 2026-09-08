@@ -13,7 +13,7 @@ Thanks for contributing to the Kubernetes on Microsoft Azure specialization tool
 ## Content lifecycle
 
 All pages follow the **Draft → Reviewed → Endorsed → Deprecated** lifecycle. See
-[`src/content/docs/innersource/content-governance/`](src/content/docs/innersource/content-governance.mdx).
+[`content/docs/innersource/content-governance.md`](content/docs/innersource/content-governance.md).
 
 ## Issue types
 

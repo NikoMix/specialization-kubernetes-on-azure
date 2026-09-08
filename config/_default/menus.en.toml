@@ -1,0 +1,137 @@
+# -----------------------------------------------------------------------------
+# Navigation.
+#
+# `pageRef` is resolved by Hugo, so every entry survives a baseURL change (the
+# deploy workflow rewrites baseURL for the GitHub Pages sub-path).
+# -----------------------------------------------------------------------------
+
+[[main]]
+  name = "Overview"
+  pageRef = "/docs/overview"
+  weight = 10
+
+[[main]]
+  name = "Requirements"
+  pageRef = "/docs/requirements"
+  weight = 20
+
+[[main]]
+  name = "Audit process"
+  pageRef = "/docs/audit-process"
+  weight = 30
+
+[[main]]
+  name = "Controls"
+  weight = 40
+
+  [[main]]
+    parent = "Controls"
+    name = "Module A – Cloud Foundation"
+    pageRef = "/docs/module-a"
+    weight = 10
+
+  [[main]]
+    parent = "Controls"
+    name = "Module B – Kubernetes on Azure"
+    pageRef = "/docs/module-b"
+    weight = 20
+
+  [[main]]
+    parent = "Controls"
+    name = "Evidence tracker"
+    pageRef = "/docs/evidence-tracker"
+    weight = 30
+
+[[main]]
+  name = "Engagement playbook"
+  pageRef = "/docs/engagement"
+  weight = 50
+
+[[main]]
+  name = "FAQ"
+  pageRef = "/docs/faq"
+  weight = 60
+
+# --- Footer link columns ------------------------------------------------------
+[[footer]]
+  name = "Audit"
+  weight = 10
+
+  [[footer]]
+    parent = "Audit"
+    name = "Overview"
+    pageRef = "/docs/overview"
+
+  [[footer]]
+    parent = "Audit"
+    name = "Pre-qualification requirements"
+    pageRef = "/docs/requirements"
+
+  [[footer]]
+    parent = "Audit"
+    name = "Audit process"
+    pageRef = "/docs/audit-process"
+
+  [[footer]]
+    parent = "Audit"
+    name = "Evidence tracker"
+    pageRef = "/docs/evidence-tracker"
+
+[[footer]]
+  name = "Controls"
+  weight = 20
+
+  [[footer]]
+    parent = "Controls"
+    name = "Module A – Cloud Foundation"
+    pageRef = "/docs/module-a"
+
+  [[footer]]
+    parent = "Controls"
+    name = "Module B – Kubernetes on Azure"
+    pageRef = "/docs/module-b"
+
+  [[footer]]
+    parent = "Controls"
+    name = "FAQ"
+    pageRef = "/docs/faq"
+
+[[footer]]
+  name = "Engagement"
+  weight = 30
+
+  [[footer]]
+    parent = "Engagement"
+    name = "Playbook"
+    pageRef = "/docs/engagement"
+
+  [[footer]]
+    parent = "Engagement"
+    name = "Reference architectures"
+    pageRef = "/docs/engagement/reference-architectures"
+
+  [[footer]]
+    parent = "Engagement"
+    name = "Customer deliverables"
+    pageRef = "/docs/engagement/deliverables"
+
+  [[footer]]
+    parent = "Engagement"
+    name = "Innersource"
+    pageRef = "/docs/innersource"
+
+# --- Legal / utility row ------------------------------------------------------
+[[legal]]
+  name = "Contributing"
+  pageRef = "/docs/innersource/contributing"
+  weight = 10
+
+[[legal]]
+  name = "Content governance"
+  pageRef = "/docs/innersource/content-governance"
+  weight = 20
+
+[[legal]]
+  name = "Repository"
+  url = "https://github.com/NikoMix/specialization-kubernetes-on-azure"
+  weight = 30

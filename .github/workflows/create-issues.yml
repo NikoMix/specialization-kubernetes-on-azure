@@ -86,4 +86,7 @@ jobs:
           CYCLE_LABEL: ${{ steps.cycle.outputs.label }}
           MILESTONE: ${{ steps.milestone.outputs.title }}
           REPO: ${{ github.repository }}
+          # Lets every issue link straight to its published guide page. Falls
+          # back to repository-relative source paths when Pages is not enabled.
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
         run: bash .github/scripts/create-issues.sh

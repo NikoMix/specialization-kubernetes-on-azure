@@ -1,0 +1,46 @@
+// =============================================================================
+// Project style overrides.
+//
+// The theme imports this file last, so anything here wins without !important.
+// Theme mixins (`type()`, `elevation()`, `from()`) are in scope.
+// =============================================================================
+
+// --- Download links -----------------------------------------------------------
+// Rendered by layouts/_shortcodes/download.html. Styled as a chip so a stack of
+// workfile links inside an alert reads as a set of buttons rather than prose.
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacingHorizontalXS);
+  padding: var(--spacingVerticalXXS) var(--spacingHorizontalSNudge);
+  border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
+  background-color: var(--colorNeutralBackground1);
+  color: var(--colorBrandForegroundLink);
+  font-weight: var(--fontWeightSemibold);
+  text-decoration: none;
+}
+
+.download-link:hover {
+  background-color: var(--colorNeutralBackground1Hover);
+  text-decoration: underline;
+}
+
+.download-link svg {
+  flex: none;
+}
+
+// --- Evidence tables ----------------------------------------------------------
+// Almost every control page carries an evidence checklist or status grid. Those
+// grids ship with deliberately empty cells for the reader to fill in, which
+// renders as an ambiguous blank; mark them so an unfilled cell is visibly
+// unfilled rather than looking like a rendering fault.
+.prose table td:empty::after {
+  content: "—";
+  color: var(--colorNeutralForeground4);
+}
+
+// Stop a long resource name in a status table from forcing a horizontal scroll.
+.prose table code {
+  white-space: nowrap;
+}

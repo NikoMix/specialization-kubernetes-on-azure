@@ -4,7 +4,7 @@
 
 ## Engagement phase / control / template
 
-<!-- e.g. Module B / B.3.1 / engagement/reference-architectures.mdx -->
+<!-- e.g. Module B / B.3.1 / engagement/reference-architectures.md -->
 
 ## Change type
 
@@ -19,7 +19,7 @@
 - [ ] Follows MDX authoring rules in `.github/memories/mdx-content.md`
 - [ ] No customer-identifying information committed
 - [ ] If evidence requirements changed: matching edit applied to `.github/scripts/create-issues.sh`
-- [ ] Site builds locally (`npm run build`)
+- [ ] Site builds locally (`hugo --gc --minify`) and both content guards pass
 - [ ] Reviewer assigned per `CODEOWNERS`
 
 ## Related issues / lessons learned

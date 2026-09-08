@@ -84,7 +84,7 @@ Use this lookup when a consultant asks "which reference architecture fits?":
 | API / job / microservice workload that doesn't need cluster admin | **Azure Container Apps reference** |
 | Edge, sovereign or disconnected scenario | **AKS on Azure Local** / **AKS enabled by Azure Arc** |
 
-Each is catalogued in `src/content/docs/engagement/reference-architectures.mdx` with: diagram, when-to-use, IaC link, gotchas.
+Each is catalogued in `content/docs/engagement/reference-architectures.md` with: diagram, when-to-use, IaC link, gotchas.
 
 ---
 
@@ -92,7 +92,7 @@ Each is catalogued in `src/content/docs/engagement/reference-architectures.mdx` 
 
 When the consultant says "generate a runbook for X":
 
-- Use the template at `src/content/docs/engagement/deliverables/runbook-template.mdx`
+- Use the template at `content/docs/engagement/deliverables/runbook-template.md`
 - Always include: prerequisites, blast radius, rollback path, dry-run procedure, observability checks (Container Insights queries / Prometheus alerts), customer comms plan, sign-off step
 - Cluster-lifecycle runbooks ship by default: cordon-and-drain, node-image upgrade, control-plane upgrade, blue/green cluster cutover, secret rotation via CSI driver, cert renewal, Backup for AKS / Velero restore drill
 
@@ -103,8 +103,8 @@ When the consultant says "generate a runbook for X":
 1. Search for open GitHub Issues in this repository — each open issue represents a control where evidence is still needed.
 2. Check the issue title and labels: `pre-qualification` blockers always take priority; otherwise prioritise `module-a` for waiver eligibility, then `module-b`.
 3. Read the open issue's body to see which checklist items are still unticked.
-4. Read the corresponding doc page in `src/content/docs/module-a/` or `src/content/docs/module-b/` for full evidence guidance.
-5. For engagement deliverables, route to the relevant `src/content/docs/engagement/` page.
+4. Read the corresponding doc page in `content/docs/module-a/` or `content/docs/module-b/` for full evidence guidance.
+5. For engagement deliverables, route to the relevant `content/docs/engagement/` page.
 6. Tell the consultant exactly what to do next.
 
 ---
@@ -124,7 +124,7 @@ When the consultant says "generate a runbook for X":
 | Blocker | Why critical | Fix |
 |---|---|---|
 | Fewer than 2 CKA/CKAD/OpenShift holders | Hard gate for B.1.1 | Book CKA exam immediately (Linux Foundation); ~40–60h study |
-| No customer sign-off on tested workload | Hard gate for B.5.1 | Generate sign-off from `engagement/deliverables/hypercare-plan-template.mdx`; chase customer |
+| No customer sign-off on tested workload | Hard gate for B.5.1 | Generate sign-off from `content/docs/engagement/deliverables/hypercare-plan-template.md`; chase customer |
 | No FinOps Review for any customer | Hard gate for A.1.1 (required from V2.5+) | Run FinOps Review; takes ~2 weeks for a typical customer |
 | No multi-region / multi-zone redundancy in ALZ | Required for A.3.1 | Re-deploy with multi-AZ node pools; document approach |
 | Fewer than 3 unique Kubernetes customers in last 12 months | Hard gate for B-controls | Identify in-progress engagements that finish in time; consider partnering on a smaller engagement |
@@ -147,7 +147,7 @@ The checklist allows a **Well-Architected Review (B.3.2) as alternative evidence
 Two pillars per customer, three workloads minimum. Use Reliability + Security for the AKS baseline; swap one for Operational Excellence when GitOps is the headline.
 
 **"Customer rejected the cluster upgrade plan — what do we do?"**
-Use the `runbook-template.mdx` to formalise blast radius, dry-run, rollback. Walk through the **planned maintenance window** + **surge upgrade** features in Azure portal. If still rejected, document the deviation in the HLD with the customer's signed acknowledgement — this is acceptable audit evidence.
+Use the `runbook-template.md` to formalise blast radius, dry-run, rollback. Walk through the **planned maintenance window** + **surge upgrade** features in Azure portal. If still rejected, document the deviation in the HLD with the customer's signed acknowledgement — this is acceptable audit evidence.
 
 ---
 

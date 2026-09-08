@@ -1,0 +1,26 @@
+{{- /*
+  Download link for a file served out of `static/`.
+
+  Usage
+    {{< download href="templates/audit/evidence-tracker.xlsx" label="evidence-tracker.xlsx" >}}
+
+  Why this exists rather than a plain Markdown link: the site is published to a
+  GitHub Pages *project* URL, so `baseURL` carries a repository sub-path. A raw
+  `[x](/templates/…)` link would resolve against the domain root and 404. This
+  runs the path through `relURL`, so it stays correct under any baseURL.
+
+  The `os.FileExists` guard turns a typo into a build failure instead of a link
+  that only 404s in production.
+*/ -}}
+{{- $href := .Get "href" | default (.Get 0) -}}
+{{- $label := .Get "label" | default (.Get 1) | default (path.Base $href) -}}
+{{- $rel := strings.TrimPrefix "/" $href -}}
+
+{{- if not (os.FileExists (printf "static/%s" $rel)) -}}
+  {{- errorf "download shortcode: static/%s does not exist (referenced from %s)" $rel $.Page.Path -}}
+{{- end -}}
+
+<a class="download-link" href="{{ $rel | relURL }}" download>
+  {{- partial "utils/icon.html" (dict "name" "document" "size" 16) -}}
+  <span>{{ $label }}</span>
+</a>

@@ -12,7 +12,7 @@ This repository gives platform-engineering / SRE consultants a structured framew
 to take a partner organisation from kickoff to a passed audit **and** a productised
 AKS engagement offering. It includes:
 
-- **Documentation site** (Astro / Starlight) with one page per Module A and Module B control, plus an Engagement Playbook (offering, qualification, discovery, WAF, reference architectures, customer deliverable templates) and Innersource governance
+- **Documentation site** (Hugo + the [MS Fluent](https://github.com/NikoMix/ms-hugo-theme) theme, consumed as a remote Hugo Module) with one page per Module A and Module B control, plus an Engagement Playbook (offering, qualification, discovery, WAF, reference architectures, customer deliverable templates) and Innersource governance
 - **GitHub Issues** as the primary engagement task board — one issue per control with evidence checklists
 - **Engagement Agent** — an AI assistant tuned for the AKS, ACR, ACA, AKS-on-Azure-Local and Arc-enabled scenarios
 - **Automated issue creation** — recreates audit issues each year, 9 months before the next audit window
@@ -27,25 +27,23 @@ This repo is a **GitHub Template**. Click **"Use this template"** (not Fork) to 
 
 Click **Use this template → Create a new repository** and choose your GitHub organisation.
 
-### 2. Set your site URL
-
-In `astro.config.mjs`, the site URL is read from the `ASTRO_SITE` environment variable.
-Add it as a **repository variable** (not a secret):
-
-- Go to your repo → **Settings → Secrets and variables → Actions → Variables**
-- Add variable `ASTRO_SITE` = `https://YOUR_ORG.github.io/YOUR_REPO_NAME`
-
-Optionally also add `ASTRO_GITHUB_URL` = `https://github.com/YOUR_ORG/YOUR_REPO_NAME`.
-
-### 3. Enable GitHub Pages
+### 2. Enable GitHub Pages
 
 Go to your repo → **Settings → Pages → Source** → select **GitHub Actions**.
 
-### 4. Create the engagement issues
+The `Build and Deploy to GitHub Pages` workflow reads the published URL from
+`actions/configure-pages` and passes it to Hugo as `--baseURL`, so a fork needs
+**no configuration change** — not even in `config/_default/hugo.toml`.
+
+Optionally set a repository variable `SITE_URL` (Settings → Secrets and
+variables → Actions → Variables) so the auto-created issues deep-link to your
+published guide pages. It defaults to `https://<owner>.github.io/<repo>`.
+
+### 3. Create the engagement issues
 
 Go to **Actions → Create Audit Engagement Issues → Run workflow**.
 
-### 5. Done
+### 4. Done
 
 - Issues appear as your engagement task board 📋
 - The documentation site deploys automatically on push to `main` 🌐
@@ -81,10 +79,38 @@ in `.github/workflows/create-issues.yml` to match your audit month + 9.
 
 ## 🖥️ Local Development
 
+Requires **Hugo extended v0.165.0+** and the **Go toolchain** (Hugo Modules are
+Go modules). No Node dependencies, no `node_modules`.
+
 ```bash
-npm install
-npm run dev
+hugo mod download     # fetch the remote theme module
+hugo server           # http://localhost:1313/
 ```
+
+Before pushing, run what CI runs:
+
+```bash
+hugo --gc --minify
+node .github/scripts/check-tables.mjs   # every Markdown table rendered as <table>
+node .github/scripts/check-links.mjs    # every internal link carries the Pages sub-path
+```
+
+### The theme
+
+The site uses [`NikoMix/ms-hugo-theme`](https://github.com/NikoMix/ms-hugo-theme)
+as a **remote Hugo Module**, pinned in `go.mod` / `go.sum`. Nothing is vendored
+and there is no git submodule. To move to a newer theme release:
+
+```bash
+hugo mod get -u github.com/NikoMix/ms-hugo-theme
+git add go.mod go.sum && git commit
+```
+
+> **Note**
+> `assets/scss/vendor/_chroma.scss` is a committed shim. The theme ships that
+> file, but the Go module packer strips any directory named `vendor`, so it
+> never reaches a Hugo Module consumer. Remove the shim once the theme renames
+> that directory.
 
 ---
 
@@ -93,17 +119,27 @@ npm run dev
 ```
 ├── .github/
 │   ├── agents/engagement-agent.agent.md   # GitHub Custom Agent definition
-│   ├── memories/mdx-content.md            # MDX authoring rules
-│   ├── scripts/create-issues.sh           # Issue creation script
+│   ├── memories/hugo-content.md           # Hugo authoring rules
+│   ├── scripts/
+│   │   ├── create-issues.sh               # Issue creation (one per requirement)
+│   │   ├── check-tables.mjs               # Guard: Markdown tables → <table>
+│   │   └── check-links.mjs                # Guard: internal links keep the base path
 │   └── workflows/
-│       ├── deploy.yml                     # Build & deploy to GitHub Pages
+│       ├── deploy.yml                     # Hugo build, guards, deploy to Pages
 │       └── create-issues.yml              # Annual issue creation
-└── src/content/docs/
-    ├── index.mdx / overview.mdx / requirements.mdx / audit-process.mdx / ...
-    ├── module-a/                          # Controls A.1.1 – A.3.3 (Azure Essentials Cloud Foundation)
-    ├── module-b/                          # Controls B.1.1 – B.5.2 (Kubernetes on Azure workload)
-    ├── engagement/                        # Offering, qualification, discovery, WAF, reference architectures, customer deliverable templates
-    └── innersource/                       # Contributing, content governance, roadmap
+├── config/_default/                       # hugo / module / markup / menus / params
+├── assets/                                # brand mark, SCSS overrides
+├── layouts/_shortcodes/download.html      # baseURL-safe download links
+├── static/templates/                      # downloadable customer workfiles
+└── content/
+    ├── _index.md                          # home
+    └── docs/
+        ├── overview.md / requirements.md / audit-process.md / ...
+        ├── module-a/                      # Controls A.1.1 – A.3.3
+        ├── module-b/                      # Controls B.1.1 – B.5.2
+        ├── engagement/                    # Offering, qualification, discovery, WAF,
+        │                                  #   reference architectures, deliverables
+        └── innersource/                   # Contributing, governance, roadmap
 ```
 
 ---

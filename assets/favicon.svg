@@ -1,0 +1,13 @@
+<!--
+  Site favicon. Matches the brand mark in assets/svg/brand/mark.svg — three
+  stacked nodes standing in for a cluster. Neutral, carries no third-party
+  trademark.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="6" fill="#0f6cbd"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 5 27 11 16 17 5 11 16 5Z" fill="#ffffff" stroke="none"/>
+    <path d="M5 16.5 16 22.5 27 16.5" opacity=".8"/>
+    <path d="M5 22 16 28 27 22" opacity=".55"/>
+  </g>
+</svg>
