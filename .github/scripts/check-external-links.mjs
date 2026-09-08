@@ -121,13 +121,18 @@ await Promise.all(
   })
 );
 
-const broken = results.filter((r) => r.status === 0 || r.status >= 400 || r.soft);
-const moved = results.filter((r) => !broken.includes(r) && r.moved);
-const ok = results.length - broken.length - moved.length;
+const broken = results.filter((r) => r.status >= 400 || r.soft);
+// A transport failure by BOTH fetch and curl means the network could not reach
+// the host — partner.microsoft.com refuses GitHub-hosted runner IPs outright,
+// while answering fine from a developer machine. "I could not reach it" is not
+// evidence of a dead link, so these are reported loudly but do not fail the run.
+// A genuinely dead page still returns a status code and lands in `broken`.
+const unverifiable = results.filter((r) => r.status === 0);
+const moved = results.filter((r) => !broken.includes(r) && !unverifiable.includes(r) && r.moved);
+const ok = results.length - broken.length - moved.length - unverifiable.length;
 
 for (const r of broken.sort((a, b) => a.url.localeCompare(b.url))) {
-  console.error(`BROKEN  ${r.soft ? 'soft-404' : r.status || 'ERR'}  ${r.url}`);
-  if (r.error) console.error(`          ${r.error}`);
+  console.error(`BROKEN  ${r.soft ? 'soft-404' : r.status}  ${r.url}`);
   if (r.soft) console.error(`          served 200 but landed on ${r.finalUrl}`);
   for (const p of links.get(r.url)) console.error(`          in ${p}`);
 }
@@ -136,8 +141,23 @@ for (const r of moved.sort((a, b) => a.url.localeCompare(b.url))) {
   console.error(`          -> ${r.finalUrl}`);
   for (const p of links.get(r.url)) console.error(`          in ${p}`);
 }
+for (const r of unverifiable.sort((a, b) => a.url.localeCompare(b.url))) {
+  console.warn(`UNVERIFIABLE  ${r.url}`);
+  console.warn(`          ${r.error} — check it by hand before the audit`);
+  for (const p of links.get(r.url)) console.warn(`          in ${p}`);
+}
 
-console.log(`\n${ok} ok · ${moved.length} moved · ${broken.length} broken · ${results.length} total`);
+console.log(
+  `\n${ok} ok · ${moved.length} moved · ${broken.length} broken · ` +
+    `${unverifiable.length} unverifiable · ${results.length} total`
+);
+
+if (unverifiable.length) {
+  console.warn(
+    `\n::warning::${unverifiable.length} link(s) could not be reached from this network and ` +
+      `were NOT checked. This run does not prove they resolve.`
+  );
+}
 
 if (broken.length || moved.length) {
   console.error('\nUpdate the links above. A redirect today is a 404 next quarter.');

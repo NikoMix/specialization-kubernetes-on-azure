@@ -14,6 +14,11 @@ name: Check External Links
 #   soft-404     HTTP 200 that lands on a /notfound page (partner.microsoft.com
 #                does this — status code alone cannot be trusted there)
 #   redirect     the page moved; today's redirect is next quarter's 404
+#
+# A fourth outcome, UNVERIFIABLE, is reported but does not fail the job: some
+# hosts refuse GitHub-hosted runner IPs outright (partner.microsoft.com answers
+# a developer machine and refuses the runner), and being unable to reach a host
+# is not evidence that the link is dead. Those must be checked by hand.
 
 on:
   schedule:
@@ -50,3 +55,6 @@ jobs:
           echo "::warning::External links are stale. Before the next audit, fix every"
           echo "::warning::BROKEN and MOVED entry above — an auditor following a dead"
           echo "::warning::guidance link is a credibility problem, not a cosmetic one."
+          echo "::warning::Note: UNVERIFIABLE entries do not fail this job. GitHub-hosted"
+          echo "::warning::runners cannot reach partner.microsoft.com at all, so those"
+          echo "::warning::links must be checked by hand from a developer machine."
